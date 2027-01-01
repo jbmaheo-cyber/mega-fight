@@ -4,6 +4,7 @@ Chaque évolution du jeu est gardée ici. Pour revenir en arrière, il suffit de
 
 | Sauvegarde | Contenu |
 |---|---|
+| [46](https://github.com/jbmaheo-cyber/mega-fight/tree/b4883b244afc38249fbcc86f610d2afeddb07a23) | Après le paiement, le pass royal s'ouvre tout seul, même depuis l'icône ; code de secours sur demande |
 | [45](https://github.com/jbmaheo-cyber/mega-fight/tree/608e1d34df55c09c69f024784b3ec9820116c9c0) | Pass royal à 10 € |
 | [44](https://github.com/jbmaheo-cyber/mega-fight/tree/c66e85c00416f1911211e6f201ac3fb36eae3d62) | Bouton Envoyer par e-mail pour le code du pass royal |
 | [43](https://github.com/jbmaheo-cyber/mega-fight/tree/acc4678452ed28ac401ec5dd880ae39d6e79e6a4) | Paiement du pass royal par Stripe prêt, en mode essai seulement : vérification, code affiché et pass ouvert tout seul |
