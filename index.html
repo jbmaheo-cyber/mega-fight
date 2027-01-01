@@ -66,7 +66,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(max-width:620px){#lobby{padding:10px;gap:10px 4px}#top{flex-wrap:wrap;gap:8px}#top .sp{flex-basis:0}#prof{max-width:175px}#top .cur{order:5}#left,#right{width:84px}#lobby .tile{font-size:14px;min-height:72px}#lobby .tile svg{width:42px;height:42px}
  #bot{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#mode{grid-column:1/-1;grid-row:1}#skinb{left:0}#plate .nm{font-size:16px;height:36px;padding:0 10px 0 18px;gap:6px}#hbox{grid-template-columns:1fr;gap:10px}#cards canvas{width:60px}#cards button{font-size:14px}}
 #hud{position:fixed;inset:0;pointer-events:none}
-#hud button{pointer-events:auto;position:absolute;right:12px;top:12px}
+#hud button{pointer-events:auto;position:absolute;right:12px;top:12px}#hud #leave{top:66px;background:#e0394a;box-shadow:inset 0 -4px 0 #99202f;font-weight:800}
 #score{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;font-size:22px}
 #score span{white-space:nowrap;min-width:50px;height:44px;padding:0 10px;border-radius:12px;display:grid;place-items:center;background:var(--ink)}
 #score .a{background:var(--ally)}#score .e{background:var(--hot)}
@@ -138,7 +138,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
 <div id="hud" hidden>
  <div id="score" class="t"></div><div id="feed"></div><div id="big" class="t" aria-live="polite"></div>
- <button id="pause">Pause</button>
+ <button id="pause">Pause</button><button id="leave" hidden>Quitter</button>
 </div>
 <div class="over" id="net" role="dialog" aria-labelledby="nt" hidden><div><h2 id="nt">Jouer en ligne</h2><div id="nbox" aria-live="polite"></div><button id="nok">Retour</button></div></div>
 <div class="over" id="modes" role="dialog" aria-labelledby="mt" hidden><div><h2 id="mt">Modes de jeu</h2><div id="mlist"></div><button id="mok">Retour</button></div></div>
@@ -527,7 +527,7 @@ function start(){
   if(mode=='pearl'){const x=G.w/2,y=G.h/2;ell(c,x+3,y+6,37,30,'#b8692f');ell(c,x,y,34,28,'#7a4324');ell(c,x,y,25,20,'#2a1420');for(const q of[-1,1]){c.strokeStyle=INK;c.lineWidth=10;c.beginPath();c.moveTo(x-33,y+q*17);c.lineTo(x+33,y+q*17);c.stroke();c.strokeStyle='#b8692f';c.lineWidth=5.5;c.stroke()}for(let i=0;i<4;i++)pearl(c,x-30+i*20,y+(i%2?25:-25),5);{}}
  },1.5);
  view='game';paused=false;$('lobby').hidden=true;$('end').hidden=true;$('pz').hidden=true;$('hud').hidden=false;$('feed').textContent='';
- mouse.down=false;for(const k in keys)delete keys[k];sticks.m=sticks.a=sticks.s=null;document.activeElement?.blur();$('again').disabled=false;hud(true);if(isHost())announce();
+ sureStop=-1e9;$('leave').textContent='Quitter';$('leave').hidden=!canStop();mouse.down=false;for(const k in keys)delete keys[k];sticks.m=sticks.a=sticks.s=null;document.activeElement?.blur();$('again').disabled=false;hud(true);if(isHost())announce();
 }
 const at2=(m,i,j)=>m[j]&&m[j][i]=='~';
 function freeNear(x,y){for(let r=0;r<8;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const c=Math.floor(x/T)+i,q=Math.floor(y/T)+j;if(!block(at(c,q)))return{x:(c+.5)*T,y:(q+.5)*T}}return{x,y}}
@@ -904,15 +904,20 @@ function hud(force){const m=G.me,n=G.n||[0,0];let s,big='';
  if(force||s+big!==lastHud){lastHud=s+big;$('score').innerHTML=s;$('big').textContent=big}}
 function feed(s){const d=document.createElement('div');d.textContent=s;$('feed').append(d);while($('feed').children.length>4)$('feed').firstChild.remove();setTimeout(()=>d.remove(),4500)}
 const clock=v=>(v/60|0)+' min '+String(v%60).padStart(2,'0')+' s';
-function finish(r){if(G.over)return;G.over=true;G.res=r;const m=G.me;let dt,co,title,win,note='';
+/* Sacha est immortel : il peut arrêter quand il veut et garde ses gains. La part fixe grandit avec le temps joué. */
+const canStop=()=>!!G&&!G.multi&&!G.over&&immortal(G.me);
+let sureStop=-1e9;
+function stopGame(){if(!canStop())return;paused=false;$('pz').hidden=true;finish('stop')}
+function finish(r){if(G.over)return;G.over=true;G.res=r;$('leave').hidden=true;const m=G.me,stop=r=='stop',part=n=>stop?Math.min(n,Math.floor(G.t/10)):n;let dt,co,title,win,note='';
  const sec=Math.floor(DEATH.time-G.left);
- if(G.mode=='death'){const god=G.B.some(immortal),rk='death'+G.lvl,o=S.best[rk]||0;win=G.cleared>=waves(G.lvl);dt=Math.min(14,G.cleared*2);co=8+G.cleared*8;title=sec>=DEATH.time-1?'10 minutes tenues !':'Vague '+G.wave+' atteinte';
+ if(G.mode=='death'){const god=G.B.some(immortal),rk='death'+G.lvl,o=S.best[rk]||0;win=G.cleared>=waves(G.lvl);dt=Math.min(14,G.cleared*2);co=part(8)+G.cleared*8;title=sec>=DEATH.time-1?'10 minutes tenues !':'Vague '+G.wave+' atteinte';
   if(!god&&sec>o)S.best[rk]=sec;note=god?'Les parties immortelles ne comptent pas pour le record.':sec>o?'Nouveau record : '+clock(sec)+' !':'Temps : '+clock(sec)+', record : '+clock(o)+'.'}
+ else if(stop){win=false;dt=0;co=part(12);title='Partie terminée';note='Tu gardes tout ce que tu as gagné.'}
  else if(G.solo){const TR=G.size==2?[10,7,4,-1,-3,-5]:G.size==3?[10,5,-2,-5]:[10,8,6,4,2,-1,-2,-3,-4,-5,-5,-5],CO=G.size==2?[45,32,22,12,8,5]:G.size==3?[45,28,12,6]:[45,36,30,24,20,12,10,8,6,5,5,5];
   dt=TR[r-1];co=CO[r-1];win=dt>0;title=r==1?'Tu as gagné !':(G.size>1?'Ton équipe finit ':'Tu finis ')+r+'e'}
  else{win=r=='win';dt=win?8:r=='draw'?0:-4;co=win?35:r=='draw'?18:12;title=win?'Victoire !':r=='draw'?'Égalité':'Défaite'}
- co+=m.kos*3;const up=win&&G.lvl==S.top;if(up){S.top++;dt+=2*G.lvl;note+=' Niveau '+G.lvl+' réussi, +'+2*G.lvl+' trophées !'+(G.lvl<LEVELS?' Le niveau '+(G.lvl+1)+' est ouvert.':' Tu as fini les 10 niveaux !');S.diff=Math.min(LEVELS,S.top)}$('again').textContent=up&&G.lvl<LEVELS?'Jouer le niveau '+S.diff:'Rejouer';const o=tro(S.me);S.tro[S.me]=Math.max(0,o+dt);dt=S.tro[S.me]-o;S.coins+=co;const t0=tier();G.xp=10+3*m.kos+(win?15:0)+G.xp;S.xp+=G.xp;if(tier()>t0)note+=' Palier '+tier()+' du pass atteint !';save();
- setTimeout(()=>{win?sfx.win():sfx.lose()},300);const g=G;
+ co+=m.kos*3;const up=win&&G.lvl==S.top;if(up){S.top++;dt+=2*G.lvl;note+=' Niveau '+G.lvl+' réussi, +'+2*G.lvl+' trophées !'+(G.lvl<LEVELS?' Le niveau '+(G.lvl+1)+' est ouvert.':' Tu as fini les 10 niveaux !');S.diff=Math.min(LEVELS,S.top)}$('again').textContent=up&&G.lvl<LEVELS?'Jouer le niveau '+S.diff:'Rejouer';const o=tro(S.me);S.tro[S.me]=Math.max(0,o+dt);dt=S.tro[S.me]-o;S.coins+=co;const t0=tier();G.xp=part(10)+3*m.kos+(win?15:0)+G.xp;S.xp+=G.xp;if(tier()>t0)note+=' Palier '+tier()+' du pass atteint !';save();
+ setTimeout(()=>{win?sfx.win():stop?sfx.pearl():sfx.lose()},300);const g=G;
  setTimeout(()=>{if(G!==g||view!='game')return;$('etitle').textContent=title;$('etext').textContent=(S.nick&&win?'Bravo '+S.nick+' ! ':'')+F[S.me].name+' a maintenant '+S.tro[S.me]+' trophées. '+note;
   $('estat').innerHTML=[[m.kos,'Éliminations'],[Math.round(m.dmg/100)/10+'k','Dégâts'],[(dt>0?'+':'')+dt,'Trophées'],['+'+co,'Pièces'],...(G.mode=='royale'?[['+'+G.found,'Gemmes']]:[]),['+'+G.xp,'XP']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
   const c=$('ecv').getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,300,300);c.translate(145,180);c.scale(3.2,3.2);ART[S.me](c,1,{x:.9,y:win?-.2:.5},0,win?.3:0,look(S.me));
@@ -1010,7 +1015,7 @@ $('sin').oninput=()=>{sureLoad=false;$('sload').textContent='Charger ce code';$(
 $('sload').onclick=()=>{const o=readCode($('sin').value);if(!o){$('smsg').textContent="Ce code n'est pas valable.";return}
  if(!sureLoad){sureLoad=true;$('smsg').textContent=`Ce code contient ${o.coins} pièces, ${o.gems} gemmes et ${o.xp} XP. Il remplace ta progression actuelle.`;$('sload').textContent='Remplacer ma progression';return}
  sureLoad=false;for(const k of KEEP)S[k]=o[k];S.diff=Math.min(LEVELS,S.top);save();$('nick').value=S.nick;$('sin').value='';$('sout').value=exportCode();$('sload').textContent='Charger ce code';$('smsg').textContent='Progression chargée.';menu();for(const b of $('cards').children)portrait(b)};
-$('play').onclick=()=>{if(isGuest()||isHost()&&!NET.guests.length)return openNet();start()};$('again').onclick=()=>{if(!isGuest())start()};$('home').onclick=()=>{if(isGuest())NET.done=NET.gid;lobby()};$('quit').onclick=()=>{if(isGuest())return leaveNet();if(G&&!G.multi&&!G.over&&G.me.out){paused=false;$('pz').hidden=true;finish(teams().size)}else lobby()};$('pause').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);
+$('play').onclick=()=>{if(isGuest()||isHost()&&!NET.guests.length)return openNet();start()};$('again').onclick=()=>{if(!isGuest())start()};$('home').onclick=()=>{if(isGuest())NET.done=NET.gid;lobby()};$('leave').onclick=()=>{const n=performance.now();if(n-sureStop<3000){sureStop=-1e9;return stopGame()}sureStop=n;$('leave').textContent='Sûr ?';setTimeout(()=>{$('leave').textContent='Quitter'},3000)};$('quit').onclick=()=>{if(isGuest())return leaveNet();if(canStop())return stopGame();if(G&&!G.multi&&!G.over&&G.me.out){paused=false;$('pz').hidden=true;finish(teams().size)}else lobby()};$('pause').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);
 let LT=0;
 /* Décor de l'accueil : un saloon au crépuscule, dessiné une fois par taille d'écran */
 let BG=null;
