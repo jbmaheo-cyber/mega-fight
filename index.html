@@ -201,7 +201,7 @@ const F={
  yukiro:{name:"Yukiro",role:"Prince des glaces",hp:4900,spd:160,range:7.5,reload:1.4,atk:'spread',n:1,arc:0,pierce:1,slow:1,dmg:980,bs:720,need:4000,art:'ice',col:"#9fe6ff",dark:"#24407a",
   a:"Lance de glace",at:"traverse les ennemis et les ralentit.",s:"Blizzard",st:"des éclats de glace partent tout autour de lui et ralentissent longtemps."},
  sacha:{name:'Sacha',role:"Maître des ombres, tout au maximum",hp:11000,spd:270,range:10,reload:.15,atk:'melee',arc:1.9,dmg:2000,need:5200,col:'#a77bff',dark:'#15161f',
-  a:"Faucille des ombres",at:"une lame géante qui tue en un seul coup, même de très loin, sans recharge.",s:'Ombres',st:"trois ombres immortelles suivent toujours Sacha. Chaque super en appelle trois de plus, jusqu'à douze. Leur poison laisse 1 point de vie. Bouton Ultra : la Mort en personne fauche toute la carte. Sacha est immortel."}
+  a:"Faucille des ombres",at:"une lame géante qui tue en un seul coup, même de très loin, sans recharge.",s:'Ombres',st:"trois ombres immortelles suivent toujours Sacha. Vise avec le super : elles foncent attaquer dans cette direction, puis reviennent. Chaque super en appelle trois de plus, jusqu'à douze. Leur poison laisse 1 point de vie. Bouton Ultra : la Mort en personne fauche toute la carte. Sacha est immortel."}
 };
 /* ---------- Boutique : armes. Elles remplacent l'attaque normale, jamais le super. ---------- */
 const NOWP={n:0,arc:0,bs:0,rad:0,chain:0,pierce:0,slow:0,leech:0,art:''};
@@ -733,6 +733,12 @@ function bullet(b,a,spd,range,r,dmg,o={}){G.shots.push({x:b.x+Math.cos(a)*16,y:b
 function lob(b,x,y,rad,dmg,big){x=clamp(x,8,G.w-8);y=clamp(y,8,G.h-8);G.lobs.push({x0:b.x,y0:b.y,x1:x,y1:y,t:0,T:big?.85:.65,rad,dmg,o:b,big})}
 /* Ombres de Sacha : trois dès le début, trois de plus à chaque super, douze au plus. Elles ne disparaissent jamais et le suivent partout. */
 function callShades(b,a){for(let i=-1;i<2;i++)G.shades.push({x:b.x+Math.cos(a+i)*34,y:b.y+Math.sin(a+i)*34,o:b,team:b.team,left:99,keep:1,t:rnd(9),pow:b.pow*(1+b.cubes*.06)});const L=G.shades.filter(s=>s.keep&&s.o===b);if(L.length>12){const old=new Set(L.slice(0,L.length-12));G.shades=G.shades.filter(s=>!old.has(s))}}
+/* Le super envoie toutes les ombres, de front, dans la direction visée. Elles frappent ce qu'elles croisent, chassent un instant sur place, puis reviennent. */
+function chargeShades(b,a){const L=G.shades.filter(s=>s.keep&&s.o===b),n=L.length;L.forEach((s,i)=>{const row=i%6,w=(row-(Math.min(6,n)-1)/2)*30,q=T*9-(i/6|0)*34;s.go={x:clamp(b.x+Math.cos(a)*q-Math.sin(a)*w,10,G.w-10),y:clamp(b.y+Math.sin(a)*q+Math.cos(a)*w,10,G.h-10),t:0,hunt:1.6,hit:new Map}})}
+function chargeStep(s,dt){const g=s.go;g.t+=dt;const foes=G.T.filter(e=>e.team!==s.team&&!e.dead&&!e.out&&!(e.shield>0));let tx=g.x,ty=g.y,v=640;
+ if(g.there){g.hunt-=dt;if(g.hunt<=0){s.go=null;return}const e=nearest(s.x,s.y,foes,T*4);v=360;if(e){tx=e.x;ty=e.y}}
+ const dx=tx-s.x,dy=ty-s.y,d=hyp(dx,dy)||1,m=Math.min(d,v*dt);s.x+=dx/d*m;s.y+=dy/d*m;if(!g.there&&(d<12||g.t>1.5))g.there=true;
+ for(const e of foes)if(hyp(e.x-s.x,e.y-s.y)<34+e.r&&!(g.hit.get(e)>g.t)){g.hit.set(e,g.t+.5);if(!e.boss&&!immortal(e)){e.poison=4;e.pby=s.o;e.ppow=s.pow}hurt(e,1300*s.pow,s.o,dx/d*50,dy/d*50);if(G.over)return}}
 function superb(b,ax,ay,dist){
  if(isGuest())return act('s',b,ax,ay,dist);if(b.sup<1||b.dead||b.out||b.dash>0||G.intro>0||G.over)return false;
  b.sup=0;b.k0=1;b.rev=1.2;b.shield=0;b.lx=ax;b.ly=ay;b.cd=.4;const a=Math.atan2(ay,ax),p=b.pow*(1+b.cubes*.06);if(b.me||sees(G.me,b))play(SUP,b.k,b,b.me);
@@ -746,7 +752,7 @@ function superb(b,ax,ay,dist){
  if(b.k=='astrelle'){const d=clamp(dist??5*T,1.5*T,8.5*T);for(let i=0;i<7;i++){const q=i*TAU/6,z=i?T*1.5:0;lob(b,b.x+ax*d+Math.cos(q)*z,b.y+ay*d+Math.sin(q)*z,1.2*T,640*p);Object.assign(G.lobs[G.lobs.length-1],{art:2,T:.6+i*.09})}}
  if(b.k=='robur')for(let i=0;i<8;i++){const d=(1.8+i*.85)*T,z=(i%2?1:-1)*T*.45;lob(b,b.x+ax*d-ay*z,b.y+ay*d+ax*z,1.3*T,560*p);G.lobs[G.lobs.length-1].T=.45+i*.09}
  if(b.k=='yukiro')for(let i=0;i<16;i++)bullet(b,a+i*TAU/16,560,4.6*T,12,780*p,{pierce:1,slow:2.8,kb:120,su:1,art:'ice',col:'#9fe6ff'});
- if(b.k=='sacha')callShades(b,a);
+ if(b.k=='sacha'){callShades(b,a);chargeShades(b,a)}
  return true}
 function autoAim(b,mul=1.15){let best,bd=1e9;for(const e of G.T)if(foe(e,b)&&!e.dead&&!e.out&&sees(b,e)){const d=hyp(e.x-b.x,e.y-b.y);if(d<bd){bd=d;best=e}}
  if(best&&bd<b.f.range*T*mul+60)return{x:(best.x-b.x)/bd,y:(best.y-b.y)/bd,d:bd};
@@ -795,7 +801,7 @@ function monsters(dt){
  for(const b of G.bosses)if(!b.out){bossStep(b,dt);b.x=clamp(b.x,40,G.w-40);b.y=clamp(b.y,40,G.h-40)}
  G.bosses=G.bosses.filter(b=>!b.out);G.T=G.bosses.length?G.B.concat(G.bosses):G.B;
  // ombres : immortelles, elles poursuivent les adversaires et les empoisonnent
- const rank=new Map;for(const s of G.shades){if(!s.keep)s.left-=dt;s.t+=dt;if(s.keep){const b=s.o,n=rank.get(b)||0;rank.set(b,n+1);
+ const rank=new Map;for(const s of G.shades){if(G.over)break;if(!s.keep)s.left-=dt;s.t+=dt;if(s.keep){const b=s.o,n=rank.get(b)||0;rank.set(b,n+1);if(s.go){chargeStep(s,dt);continue}
    // un ennemi près de Sacha : elles l'attaquent ; sinon elles tournent autour de lui
    const e=nearest(s.x,s.y,alive().filter(e=>e.team!==s.team&&!(e.shield>0)&&hyp(e.x-b.x,e.y-b.y)<T*6)),q=n*2.4+G.t*.5,R0=n<5?52:80,gx=e?e.x:b.x+Math.cos(q)*R0,gy=e?e.y:b.y+Math.sin(q)*R0*.8,dx=gx-s.x,dy=gy-s.y,d=hyp(dx,dy)||1;
    if(hyp(b.x-s.x,b.y-s.y)>T*12){s.x=b.x;s.y=b.y;continue}const v=Math.min(d,(e?320:d>T*2?460:330)*dt);if(!e||d>16){s.x+=dx/d*v;s.y+=dy/d*v}
@@ -803,7 +809,7 @@ function monsters(dt){
   const e=nearest(s.x,s.y,(s.clone?G.T.filter(e=>!e.dead&&!e.out):alive()).filter(e=>e.team!==s.team&&!(e.shield>0)),T*13);
   if(s.clone){s.cd-=dt;s.w+=((e?1:0)-s.w)*Math.min(1,dt*8);s.k=Math.max(0,(s.k||0)-dt*5);if(e){const dx=e.x-s.x,dy=e.y-s.y,d=hyp(dx,dy)||1;s.lx=dx/d;s.ly=dy/d;if(d>26){s.x+=dx/d*205*dt;s.y+=dy/d*205*dt}if(d<40&&s.cd<=0){s.cd=.75;s.k=1;hitAs='kazemi';const q=s.o.sup;hurt(e,190*s.pow,s.o,dx/d*60,dy/d*60);s.o.sup=q+(s.o.sup-q)*.4;hitAs=''}}}
   else if(e){const dx=e.x-s.x,dy=e.y-s.y,d=hyp(dx,dy)||1;if(d>16){s.x+=dx/d*138*dt;s.y+=dy/d*138*dt}if(d<32){e.poison=4;e.pby=s.o;e.ppow=s.pow;e.rev=Math.max(e.rev,.5)}}
-  for(const q of G.shades)if(q!==s){const dx=s.x-q.x,dy=s.y-q.y,d=hyp(dx,dy)||1;if(d<30){s.x+=dx/d*60*dt;s.y+=dy/d*60*dt}}}
+  for(const q of G.shades)if(q!==s&&!s.go){const dx=s.x-q.x,dy=s.y-q.y,d=hyp(dx,dy)||1;if(d<30){s.x+=dx/d*60*dt;s.y+=dy/d*60*dt}}}
  G.shades=G.shades.filter(s=>s.left>0);
  for(const e of alive())if(e.poison>0){e.poison-=dt;e.ptick+=dt;e.hurt=0;if(e.ptick>.5){e.ptick=0;const d=Math.min(Math.round(125*e.ppow),Math.floor(e.hp-1));if(d>0){e.hp-=d;e.pby.dmg+=d;burst(e.x,e.y-10,'#9be34a',3,60);if(e.me||e.pby.me)G.num.push({x:e.x+rnd(-10,10),y:e.y-34,v:d,t:0,col:'#b6f25c'})}}}
  // esprits : invincibles, traversent tout, de plus en plus nombreux et rapides
@@ -1067,10 +1073,10 @@ function miniMap(){const me=G.me,big=clamp(Math.min(W,H)*.27,96,160),s=big/Math.
 function aimGuide(){const b=G.me;if(b.dead||b.out||G.over)return;let q=null,sup=false;
  if(touch){const s=sticks.s||sticks.a;sup=!!sticks.s;if(s&&s.drag){const dx=s.x-s.x0,dy=s.y-s.y0,d=hyp(dx,dy);if(d>14)q={x:dx/d,y:dy/d,d:Math.min(1,d/56)}}}else{q=mouseAim();q.d/=b.f.range*T}
  if(!q)return;if(sup&&b.sup<1)return;const f=b.f,a=Math.atan2(q.y,q.x);let R=f.range*T;X.save();X.globalAlpha=touch?.5:.26;X.fillStyle=sup?'#ffc93c':'#fff';
- if(sup&&(b.k=='kazemi'||b.k=='sacha')){const q=T*1.3;ell(X,b.x,b.y,q,q,'#ffc93c')}
+ if(sup&&b.k=='kazemi'){const q=T*1.3;ell(X,b.x,b.y,q,q,'#ffc93c')}
  else if(f.atk=='lob'&&!sup){const r=clamp(q.d*R,T,R);ell(X,b.x+q.x*r,b.y+q.y*r,f.rad*T,f.rad*T,X.fillStyle)}
- else{const Z=sup&&{voltan:[7,.95],ressort:[8.5,.85],poulpo:[6,0],lunar:[7.5,1.1],raiko:[14,0],kaen:[9,0],astrelle:[8.5,0],robur:[8,.3],yukiro:[4.6,6.28]}[b.k],arc=sup?Z[1]:f.arc;if(sup)R=Z[0]*T;if(arc){X.beginPath();X.moveTo(b.x,b.y);X.arc(b.x,b.y,R,a-arc/2,a+arc/2);X.fill()}
-  else{for(let r=20;r<R;r+=8)if(stopShot(cell(b.x+q.x*r,b.y+q.y*r))&&!sup){R=r;break}X.translate(b.x,b.y);X.rotate(a);X.beginPath();X.roundRect(18,-9,R-18,18,9);X.fill()}}
+ else{const Z=sup&&{voltan:[7,.95],ressort:[8.5,.85],poulpo:[6,0],lunar:[7.5,1.1],raiko:[14,0],kaen:[9,0],astrelle:[8.5,0],robur:[8,.3],yukiro:[4.6,6.28],sacha:[9,0]}[b.k],arc=sup?Z[1]:f.arc;if(sup)R=Z[0]*T;if(arc){X.beginPath();X.moveTo(b.x,b.y);X.arc(b.x,b.y,R,a-arc/2,a+arc/2);X.fill()}
+  else{for(let r=20;r<R;r+=8)if(stopShot(cell(b.x+q.x*r,b.y+q.y*r))&&!sup){R=r;break}X.translate(b.x,b.y);X.rotate(a);X.beginPath();{const w=sup&&b.k=='sacha'?90:9;X.roundRect(18,-w,R-18,w*2,9)};X.fill()}}
  X.restore()}
 function guy(b){const co=b.me?'#fff36b':b.team===G.me.team?'#2f8cff':'#ff4f5e';
  ell(X,b.x+3,b.y+17,22,9,'rgba(110,65,15,.35)');X.lineWidth=3.5;X.strokeStyle=co;X.beginPath();X.ellipse(b.x,b.y+15,23,10,0,0,TAU);X.stroke();
@@ -1308,7 +1314,7 @@ function apply(s){const m=(Array.isArray(s.m)?s.m:[]).map(v=>num0(v)),me=G.me,no
   b.hp=a[2];b.max=a[3]||1;if(b!==me||b.k0<=0&&touch){b.ta=a[4]/50;if(b!==me){b.lx=Math.cos(b.ta);b.ly=Math.sin(b.ta)}}b.shield=f&2?.3:0;b.flash=f&4?.1:0;b.poison=f&8?1:0;if(f&16&&b!==me)b.k0=1;b.rev=f&32?.3:0;b.dash=f&64?.2:0;b.slow=f&128?.2:0;b.fast=f&256?.2:0;b.gold=f&512?.2:0;b.ammo=a[6]/10;b.sup=a[7]/100;b.pearls=a[8];b.cubes=a[9];b.dead=a[10]/10;if(was&&!b.dead){b.x=b.tx;b.y=b.ty}if(b===me&&b.dead&&!was)sfx.ko()});
  G.q0=1;const ids=Object.keys(BOSS),old=G.bosses;G.bosses=un(s.o,8,12).map((a,i)=>{const k=ids[a[0]]||ids[0],p=old[i]&&old[i].k===k?old[i]:null;return{boss:true,k,f:BOSS[k],team:-9,r:30,ghost:!!a[1],x:p&&hyp(p.x-a[2],p.y-a[3])<T*3?p.x:a[2],y:p&&hyp(p.x-a[2],p.y-a[3])<T*3?p.y:a[3],tx:a[2],ty:a[3],hp:a[4],max:a[5]||1,lx:Math.cos(a[6]/50),ly:Math.sin(a[6]/50),flash:a[7]?.1:0,t:p?p.t:0}});G.T=G.B.concat(G.bosses);
  const og=G.ghosts;G.ghosts=un(s.h,3,12).map((a,i)=>({x:og[i]?og[i].x:a[0],y:og[i]?og[i].y:a[1],tx:a[0],ty:a[1],lx:Math.cos(a[2]/50),ly:Math.sin(a[2]/50),t:og[i]?og[i].t:i}));
- G.shades=un(s.d,4,40).map((a,i)=>({x:a[0],y:a[1],left:a[2]/10,clone:a[3],t:G.t+i}));
+ const os=G.shades;G.shades=un(s.d,4,40).map((a,i)=>{const p=os[i],k=p&&hyp(p.x-a[0],p.y-a[1])<T*3;return{x:k?p.x:a[0],y:k?p.y:a[1],tx:a[0],ty:a[1],left:a[2]/10,clone:a[3],t:G.t+i}});
  G.warns=un(s.w,8,40).map(a=>({x:a[0],y:a[1],a:a[2]/100,len:a[3],w:a[4],r:a[5],t:a[6]/100,T:a[7]/100||1}));
  G.lobs=un(s.l,9,30).map(a=>({x0:a[0],y0:a[1],x1:a[2],y1:a[3],t:a[4]/100,T:a[5]/100||1,rad:a[6],o:{team:sw(a[7])},big:a[8]==1,art:a[8]>1?a[8]:0}));
  G.pearls=un(s.p,5,60).map(a=>({x:a[0],y:a[1],x0:a[2],y0:a[3],t:a[4]/100}));G.cubes=un(s.u,2,60).map(a=>({x:a[0],y:a[1],t:1}));
@@ -1334,7 +1340,7 @@ function gstep(dt){const rd=m=>{const p=m&&m.peers().find(p=>p.peer===NET.host);
   if(b===me&&!G.over&&b.dash<=0){let[mx,my]=paused?[0,0]:control(b);if(G.intro>0)mx=my=0;mv=hyp(mx,my);NET.mx=mx;NET.my=my;const v=b.f.spd*(b.slow>0?.5:1)*(b.fast>0?1.4:1);b.x+=mx*v*dt;b.y+=my*v*dt;push(b,17);if(hyp(b.tx-b.x,b.ty-b.y)>T*1.8){b.x=b.tx;b.y=b.ty}else ease(b,mv?2.5:7);push(b,17);if(mv&&b.k0<=0&&touch){b.lx=mx/mv;b.ly=my/mv}}
   else{ease(b,14);mv=hyp(b.x-ox,b.y-oy)/dt>25?1:0}
   b.walk+=((mv>.1?1:0)-b.walk)*Math.min(1,dt*10)}
- for(const b of G.bosses){b.t+=dt;ease(b,10)}for(const g of G.ghosts){g.t+=dt;ease(g,10)}for(const o of G.shades)o.t+=dt;
+ for(const b of G.bosses){b.t+=dt;ease(b,10)}for(const g of G.ghosts){g.t+=dt;ease(g,10)}for(const o of G.shades){o.t+=dt;ease(o,16)}
  for(const o of G.shots){o.x+=o.vx*dt;o.y+=o.vy*dt}for(const l of G.lobs)l.t=Math.min(l.T,l.t+dt);for(const w of G.warns)w.t+=dt;for(const q of G.pearls)q.t+=dt;
  for(const e of G.B)petMove(e,dt);effects(dt)}
 /* L'hôte lit les commandes de l'invité */
