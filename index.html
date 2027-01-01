@@ -1393,13 +1393,15 @@ Object.assign(BOOM,{g9(){for(let i=0;i<4;i++)hiss(900,4200,.16,.26,i*.13,'bandpa
 /* explosion d'une arme de l'arsenal */
 function gboom(n,x,y,o,dmg){const g=GAD[n],r=g.rad*T;area(x,y,r,dmg,o,n==8?420:n==5?340:200);if(n!=6&&n!=2)smash(x,y,r*.85);ring(x,y,r,'#fff');ring(x,y,r*.7,n==8||n==6?'#4dffd8':n==5?'#8dff7a':'#ffb52e');burst(x,y,{2:'#ff4a2a',6:'#4dffd8',7:'#9aa3ad',8:'#4dffd8',5:'#8dff7a'}[n]||'#ff6a2b',n==8?30:16,n==8?380:260);burst(x,y,'#ffe25c',8,160);shake(n==8?12:n==5?9:5,x,y);play(BOOM,'g'+n,{x,y},o.me);
  if(G.over)return;if(n==8)for(let i=0;i<6;i++){const a=i*TAU/6+.3,z=[x,y-10,x+Math.cos(a)*r,y+Math.sin(a)*r];ev('z',...z.map(R));G.fx.push({zap:z,x:0,y:0,t:0,T:.35})}
- if(n==6)for(let i=0;i<8;i++){bullet(o,i*TAU/8,270,8*T,8,dmg*.45,{art:'abeille',col:'#4dffd8',seek:1});Object.assign(G.shots[G.shots.length-1],{x,y})}}
+ if(n==6)for(let i=0;i<8;i++){bullet(o,i*TAU/8,270,8*T,8,o.k=='sacha'?dmg*.45:GAD[6].dmg*.45*o.pow*(1+o.cubes*.06),{art:'abeille',col:'#4dffd8',seek:1});Object.assign(G.shots[G.shots.length-1],{x,y})}}
 /* abeilles et crabe tournent vers l'adversaire le plus proche */
 function seek(s,dt){let e=null,m=T*6;for(const z of G.T)if(z.team!==s.team&&!z.dead&&!z.out&&!(z.shield>0)){const d=hyp(z.x-s.x,z.y-s.y);if(d<m&&(s.art=='abeille'||los(s.x,s.y,z.x,z.y))){m=d;e=z}}if(!e)return;let d=Math.atan2(e.y-s.y,e.x-s.x)-s.a;d=Math.atan2(Math.sin(d),Math.cos(d));s.a+=clamp(d,-dt*5,dt*5);const v=hyp(s.vx,s.vy);s.vx=Math.cos(s.a)*v;s.vy=Math.sin(s.a)*v}
+/* force : combien de fois l'attaque complète du héros (tous ses projectiles, avec son arme) vaut au moins chaque arme spéciale */
+const FORCE=[0,1.7,1.6,1.4,2.2,2.6,1.5,1.4,3],gdmg=(b,n)=>Math.round(Math.max(GAD[n].dmg,(FORCE[n]||0)*b.f.dmg*(b.f.atk=='spread'?b.f.n:1))*(b.gold>0?1.25:1));
 function gadget(b,n,ax,ay,dist){const g=GAD[n];if(!g||!canG(b,n)||b.dead||b.out||b.dash>0||b.cd>0||G.intro>0||G.over||paused||G.hold||!gready(b,n))return false;
  b.cd=.32;b.k0=1;b.lx=ax;b.ly=ay;(b.wcd=b.wcd||[])[n]=G.t+(b.k=='sacha'?0:g.cd*(b.me?1:.9));if(b.me)armUI();
  if(isGuest()){NET.acts.push([++NET.aid,'w'+n,+ax.toFixed(3),+ay.toFixed(3),dist===undefined?-1:R(dist)]);if(NET.acts.length>6)NET.acts.shift();NET.next=0;if(n==3)pan(b,Math.atan2(ay,ax));return true}
- b.rev=1;b.shield=0;b.hurt=Math.min(b.hurt,1.2);const a=Math.atan2(ay,ax),p=b.pow*(1+b.cubes*.06),d=b.k=='sacha'?1e9:g.dmg*p,r=clamp(dist??g.rg*T*.7,T,g.rg*T),x=b.x+ax*r,y=b.y+ay*r,L=(x,y,o)=>{lob(b,x,y,g.rad*T,d);Object.assign(G.lobs[G.lobs.length-1],{art:g.lob,gn:n,...o})};
+ b.rev=1;b.shield=0;b.hurt=Math.min(b.hurt,1.2);const a=Math.atan2(ay,ax),p=b.pow*(1+b.cubes*.06),d=b.k=='sacha'?1e9:gdmg(b,n)*p,r=clamp(dist??g.rg*T*.7,T,g.rg*T),x=b.x+ax*r,y=b.y+ay*r,L=(x,y,o)=>{lob(b,x,y,g.rad*T,d);Object.assign(G.lobs[G.lobs.length-1],{art:g.lob,gn:n,...o})};
  if(n==9){bullet(b,a,BOOV,1e5,30,d,{art:'boomer',col:'#b46bff',boo:1});play(BOOM,'g9',b,b.me)}
  if(n==1)bullet(b,a,560,g.rg*T,10,d,{art:'roquette',col:'#ff9a2b',gn:1});
  if(n==4)bullet(b,a,215,g.rg*T,13,d,{art:'crabe',col:'#ff5a2a',gn:4,seek:1});
@@ -2069,7 +2071,7 @@ $('pok').onclick=()=>$('pass').hidden=true;
 /* ---------- Réglages et code de sauvegarde ---------- */
 let sureRaz=false;const razVue=()=>{$('raz').textContent=sureRaz?'Touche encore pour tout effacer':'Remise à zéro'};
 $('setb').onclick=()=>{sureRaz=false;razVue();$('smsg').textContent=derniere?'Incident d\'affichage rattrapé ('+derniere+')':'';$('set').hidden=false};$('setok').onclick=()=>$('set').hidden=true;
-const VERSION=48,VDATE='1er janvier 2027';let vNeuve=0;
+const VERSION=49,VDATE='1er janvier 2027';let vNeuve=0;
 $('aprb').onclick=async()=>{$('aprv').textContent='Version '+VERSION;$('aprd').textContent='Publiée le '+VDATE;$('aprmaj').hidden=true;$('aprm').textContent='Vérification…';$('apropos').hidden=false;
  try{if(!/^http/.test(location.protocol))throw 0;const q=await fetch('version.json?t='+Date.now(),{cache:'no-store'}),j=await q.json(),n=+j.version;if(!Number.isInteger(n))throw 0;vNeuve=n;const vieux=n>VERSION;$('aprm').textContent=vieux?'La version '+n+' est disponible.':'Tu as bien la dernière version.';$('aprmaj').hidden=!vieux}catch(e){$('aprm').textContent='Impossible de vérifier : pas de connexion à Internet.'}};
 $('aprok').onclick=()=>$('apropos').hidden=true;$('aprmaj').onclick=()=>{save();location.replace(location.pathname+'?v='+vNeuve)};
