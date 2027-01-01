@@ -4,6 +4,7 @@ Chaque évolution du jeu est gardée ici. Pour revenir en arrière, il suffit de
 
 | Sauvegarde | Contenu |
 |---|---|
+| [48](https://github.com/jbmaheo-cyber/mega-fight/tree/dabe1ecdb13e5193fb61d73e2e18f000f0481af9) | Déplacer ma sauvegarde : le jeu est prêt à changer d'adresse |
 | [47](https://github.com/jbmaheo-cyber/mega-fight/tree/2115c288c69e581d6455065862aafbfaa8c55428) | Une arme spéciale rechargée clignote en orange, puis reste entourée jusqu'au tir |
 | [46](https://github.com/jbmaheo-cyber/mega-fight/tree/b4883b244afc38249fbcc86f610d2afeddb07a23) | Après le paiement, le pass royal s'ouvre tout seul, même depuis l'icône ; code de secours sur demande |
 | [45](https://github.com/jbmaheo-cyber/mega-fight/tree/608e1d34df55c09c69f024784b3ec9820116c9c0) | Pass royal à 10 € |
