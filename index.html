@@ -50,6 +50,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #lobby #mode{text-align:left;padding:6px 16px 10px 84px;min-height:72px;line-height:1.15;position:relative}#mode::before{content:"";position:absolute;left:12px;top:50%;width:58px;height:58px;margin-top:-31px;border-radius:14px;border:3px solid #14121f;background:url(icone-192.png) center/cover;transform:skewX(4deg)}#mode b{display:block;font:400 clamp(19px,2.3vw,27px)/1.1 "Titan One",sans-serif;-webkit-text-stroke:5px #14121f;paint-order:stroke fill}#mode small{display:block;font-size:14px;color:#b6f27a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #lobby #play{background:linear-gradient(#ffd83a,#f9b916);box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -7px 0 #d07f0a,0 3px 0 #14121f;font-size:clamp(28px,3.6vw,42px);line-height:1;text-transform:uppercase;padding:4px 8px 10px;min-height:72px;-webkit-text-stroke:7px #14121f}
 #lobby button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#top.croix{padding-left:64px} /* bouton de fermeture imposé par Safari sur iPad */
 /* Fenêtre Héros */
 #heros>div{width:min(900px,100%);padding:16px 18px}#hbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:10px;text-align:left}
 #cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:start}#cards button{margin:0;padding:4px 2px 7px;font-size:16px;line-height:1.1;display:grid;justify-items:center;border-radius:14px}#cards canvas{width:min(100%,84px);height:auto}#cards small{font-size:13px;color:#cfd8ff}#cards small i{font-style:normal}
@@ -150,7 +151,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
  <label for="sout">Ton code de sauvegarde</label><textarea id="sout" rows="3" readonly></textarea><button id="scopy">Copier le code</button>
  <label for="sin">Reprendre une sauvegarde</label><textarea id="sin" rows="3" spellcheck="false" autocapitalize="off" placeholder="Colle ton code ici"></textarea><p id="smsg" role="status"></p><button id="sload">Charger ce code</button><button class="pri" id="setok">Fermer</button></div></div>
 <div class="over" id="heros" role="dialog" aria-labelledby="ht" hidden><div><h2 id="ht">Héros</h2><div id="hbox"><section id="cards" aria-label="Choisis ton personnage"></section><section id="info"></section></div><button class="pri" id="hok">Choisir</button></div></div>
-<div class="over" id="help" role="dialog" aria-labelledby="at2" hidden><div><h2 id="at2">Comment jouer</h2><p id="how"></p><button class="pri" id="helpok">Compris</button></div></div>
+<div class="over" id="help" role="dialog" aria-labelledby="at2" hidden><div><h2 id="at2">Comment jouer</h2><p id="how"></p><p id="fstip" hidden>Pour jouer en plein écran : dans Safari, touche Partager, puis « Sur l'écran d'accueil ». Lance ensuite le jeu avec son icône.</p><button class="pri" id="helpok">Compris</button></div></div>
 <div class="over" id="code" role="dialog" aria-labelledby="ct" hidden><form><h2 id="ct">Sacha est verrouillé</h2><label for="cin">Code secret</label><input id="cin" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><p id="cerr" role="alert"></p><button class="pri">Débloquer</button><button type="button" id="cno">Annuler</button></form></div>
 <div class="over" id="admin" role="dialog" aria-labelledby="at" hidden><div><h2 id="at">Panneau admin</h2><p id="ainfo" style="margin:4px 0 0" aria-live="polite"></p>
  <div class="grid"><button id="acoin">+500 pièces</button><button id="agem">+50 gemmes</button><button id="axp">+100 XP</button><button id="amax">Tout débloquer</button><button id="agod"></button></div>
@@ -1165,6 +1166,14 @@ function netUI(){const n=NET.guests.length+1;$('duo').lastChild.textContent=isHo
 $('duo').hidden=!window.claude; // le jeu en ligne passe par Claude : bouton masqué ailleurs
 $('duo').onclick=()=>{NET.msg='';openNet()};$('nok').onclick=()=>$('net').hidden=true;
 (async()=>{try{NET.room=window.claude&&claude.use?await claude.use('room'):null}catch(e){}NET.tried=true;if(NET.room){NET.ok=true;NET.room.onPeers(c=>{if(c.joined.length||c.left.length||c.updated.some(p=>!p.sameTab&&!p.presence.i))if(view=='lobby')netUI()},()=>{NET.ok=false;if(NET.role)leaveNet('La connexion est coupée.');netUI()})}netUI()})();
+/* ---------- Plein écran dans le navigateur : il faut un toucher, donc au premier, puis à chaque « Jouer » ---------- */
+const root=document.documentElement,goFull=root.requestFullscreen||root.webkitRequestFullscreen,installed=navigator.standalone||matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+const isFull=()=>document.fullscreenElement||document.webkitFullscreenElement;let firstTap=true;
+function full(){if(installed||!goFull||isFull())return;try{const p=goFull.call(root,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+document.addEventListener('click',e=>{if(firstTap||e.target.closest('#play,#again')){firstTap=false;full()}},true);
+for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{$('top').classList.toggle('croix',!!isFull()&&navigator.maxTouchPoints>1&&/Mac|iPad/.test(navigator.platform));resize();setTimeout(resize,300)});
+cv.addEventListener('touchmove',e=>e.preventDefault(),{passive:false}); // un glissement du joystick ne doit pas fermer le plein écran
+$('fstip').hidden=!!(installed||goFull);
 menu();requestAnimationFrame(frame);
 </script>
 </body>
