@@ -1,0 +1,5 @@
+# Permet à Cloudflare de déployer le service depuis ce dépôt. Aucun secret ici.
+name = "mega-fight-pass"
+main = "service.js"
+compatibility_date = "2026-06-01"
+workers_dev = true
