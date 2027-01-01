@@ -4,6 +4,7 @@ Chaque évolution du jeu est gardée ici. Pour revenir en arrière, il suffit de
 
 | Sauvegarde | Contenu |
 |---|---|
+| [33](https://github.com/jbmaheo-cyber/mega-fight/tree/102f650f4d28ee5bc926934034f347c06887ca2c) | Corrige l'accueil qui restait figé sur l'ancien héros |
 | [32](https://github.com/jbmaheo-cyber/mega-fight/tree/1ec048c23059287612732e203f09de9a93625f6b) | Armes de la boutique sculptées, Pass des ténèbres, boutons de partie gothiques |
 | [31](https://github.com/jbmaheo-cyber/mega-fight/tree/62fe9053873bc50958fc0f122d309ce7e2a045a7) | Tous les menus en style gothique (boutique, héros, pass, modes, niveaux, réglages, en ligne, admin, pause, fin de partie) |
 | [30](https://github.com/jbmaheo-cyber/mega-fight/tree/e1c6aa4c71db7bc07a373e3c8a915f445b9cd3ca) | Boss terrifiants en 3D, armes macabres, accueil gothique, musique d'épouvante, boutons remontés, tête de mort sur le bouton d'arme |
