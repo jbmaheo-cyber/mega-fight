@@ -4,6 +4,7 @@ Chaque évolution du jeu est gardée ici. Pour revenir en arrière, il suffit de
 
 | Sauvegarde | Contenu |
 |---|---|
+| [36](https://github.com/jbmaheo-cyber/mega-fight/tree/9de3cdd3f2b8b093bebd7210b765a7eea2f0338d) | Attaques d'horreur : haleine puante, nunchakus tête de mort, poupées vaudou... et supers avec apparition géante |
 | [35](https://github.com/jbmaheo-cyber/mega-fight/tree/cdf271b49f9573f6e026840856f34ffd2acf3214) | Plus jamais de dessin 2D : si la puce 3D de l'iPad ne répond pas, le jeu affiche des images 3D calculées d'avance (héros, esprits, tirs). Sacha toujours visible |
 | [34](https://github.com/jbmaheo-cyber/mega-fight/tree/0ee0944c09f6b6bb65be705606d4f9f6b9a9e123) | Zéro ombre possible, musiques et pseudos d'épouvante, nouveau logo gothique |
 | [33](https://github.com/jbmaheo-cyber/mega-fight/tree/102f650f4d28ee5bc926934034f347c06887ca2c) | Corrige l'accueil qui restait figé sur l'ancien héros |
