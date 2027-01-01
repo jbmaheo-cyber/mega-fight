@@ -18,7 +18,7 @@
 :root{--deep:#2b3f9e;--edge:#17235f;--sea:#ff8a1f;--sand:#ffd84f;--ink:#2a1420;--hot:#ff4f5e;--ally:#2f8cff;--foam:#fff7e6}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;overflow:hidden;color-scheme:light;background:#f2ae66;color:var(--foam);font:600 16px/1.35 "Baloo 2","Trebuchet MS",sans-serif;user-select:none;-webkit-user-select:none}
+body{margin:0;position:fixed;inset:0;overflow:hidden;color-scheme:light;background:#f2ae66;color:var(--foam);font:600 16px/1.35 "Baloo 2","Trebuchet MS",sans-serif;user-select:none;-webkit-user-select:none}
 h1,h2,.t{font-family:"Titan One","Arial Black",sans-serif;font-weight:400;margin:0;line-height:1.05}
 canvas{display:block}
 #cv{-webkit-tap-highlight-color:transparent;position:fixed;inset:0;width:100%;height:100%;touch-action:none}
@@ -51,6 +51,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #lobby #play{background:linear-gradient(#ffd83a,#f9b916);box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -7px 0 #d07f0a,0 3px 0 #14121f;font-size:clamp(28px,3.6vw,42px);line-height:1;text-transform:uppercase;padding:4px 8px 10px;min-height:72px;-webkit-text-stroke:7px #14121f}
 #lobby button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #top.croix{padding-left:64px} /* bouton de fermeture imposé par Safari sur iPad */
+/* Dans Safari, le bord du haut sert à rouvrir la barre d'adresse : les boutons de la partie descendent */
+html.nav #hud #pause{top:58px}html.nav #hud #leave{top:118px}#hud #pause:active,#hud #leave:active{filter:brightness(1.3)}
 /* Fenêtre Héros */
 #heros>div{width:min(900px,100%);padding:16px 18px}#hbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:10px;text-align:left}
 #cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:start}#cards button{margin:0;padding:4px 2px 7px;font-size:16px;line-height:1.1;display:grid;justify-items:center;border-radius:14px}#cards canvas{width:min(100%,84px);height:auto}#cards small{font-size:13px;color:#cfd8ff}#cards small i{font-style:normal}
@@ -66,7 +68,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(max-width:620px){#lobby{padding:10px;gap:10px 4px}#top{flex-wrap:wrap;gap:8px}#top .sp{flex-basis:0}#prof{max-width:175px}#top .cur{order:5}#left,#right{width:84px}#lobby .tile{font-size:14px;min-height:72px}#lobby .tile svg{width:42px;height:42px}
  #bot{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#mode{grid-column:1/-1;grid-row:1}#skinb{left:0}#plate .nm{font-size:16px;height:36px;padding:0 10px 0 18px;gap:6px}#hbox{grid-template-columns:1fr;gap:10px}#cards canvas{width:60px}#cards button{font-size:14px}}
 #hud{position:fixed;inset:0;pointer-events:none}
-#hud button{pointer-events:auto;position:absolute;right:12px;top:12px}#hud #leave{top:66px;background:#e0394a;box-shadow:inset 0 -4px 0 #99202f;font-weight:800}
+#hud button{pointer-events:auto;position:absolute;right:12px;top:12px}#hud #pause,#hud #leave{min-width:96px;min-height:48px;touch-action:none}#hud #pause::after,#hud #leave::after{content:"";position:absolute;inset:-15px -15px -6px -18px}#hud #leave::after{inset:-6px -15px -14px -18px}#hud #leave{top:72px;background:#e0394a;box-shadow:inset 0 -4px 0 #99202f;font-weight:800}
 #score{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;font-size:22px}
 #score span{white-space:nowrap;min-width:50px;height:44px;padding:0 10px;border-radius:12px;display:grid;place-items:center;background:var(--ink)}
 #score .a{background:var(--ally)}#score .e{background:var(--hot)}
@@ -1015,7 +1017,17 @@ $('sin').oninput=()=>{sureLoad=false;$('sload').textContent='Charger ce code';$(
 $('sload').onclick=()=>{const o=readCode($('sin').value);if(!o){$('smsg').textContent="Ce code n'est pas valable.";return}
  if(!sureLoad){sureLoad=true;$('smsg').textContent=`Ce code contient ${o.coins} pièces, ${o.gems} gemmes et ${o.xp} XP. Il remplace ta progression actuelle.`;$('sload').textContent='Remplacer ma progression';return}
  sureLoad=false;for(const k of KEEP)S[k]=o[k];S.diff=Math.min(LEVELS,S.top);save();$('nick').value=S.nick;$('sin').value='';$('sout').value=exportCode();$('sload').textContent='Charger ce code';$('smsg').textContent='Progression chargée.';menu();for(const b of $('cards').children)portrait(b)};
-$('play').onclick=()=>{if(isGuest()||isHost()&&!NET.guests.length)return openNet();start()};$('again').onclick=()=>{if(!isGuest())start()};$('home').onclick=()=>{if(isGuest())NET.done=NET.gid;lobby()};$('leave').onclick=()=>{const n=performance.now();if(n-sureStop<3000){sureStop=-1e9;return stopGame()}sureStop=n;$('leave').textContent='Sûr ?';setTimeout(()=>{$('leave').textContent='Quitter'},3000)};$('quit').onclick=()=>{if(isGuest())return leaveNet();if(canStop())return stopGame();if(G&&!G.multi&&!G.over&&G.me.out){paused=false;$('pz').hidden=true;finish(teams().size)}else lobby()};$('pause').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);
+$('play').onclick=()=>{if(isGuest()||isHost()&&!NET.guests.length)return openNet();start()};$('again').onclick=()=>{full();if(!isGuest())start()};$('home').onclick=()=>{if(isGuest())NET.done=NET.gid;lobby()};$('leave').onclick=()=>{const n=performance.now();if(n-sureStop<3000){sureStop=-1e9;return stopGame()}sureStop=n;$('leave').textContent='Sûr ?';setTimeout(()=>{$('leave').textContent='Quitter'},3000)};$('quit').onclick=()=>{if(isGuest())return leaveNet();if(canStop())return stopGame();if(G&&!G.multi&&!G.over&&G.me.out){paused=false;$('pz').hidden=true;finish(teams().size)}else lobby()};$('pause').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);
+/* Sur iPad, « click » n'arrive pas quand un autre doigt tient déjà le joystick : ces boutons réagissent donc au toucher lui-même */
+let ghost=0,ghostId=null;
+function press(id,ev){const b=$(id),go=b.onclick;let from=null;
+ b.onclick=e=>{if(!e.detail)go(e)}; // clavier
+ const run=e=>{if(b.disabled||e.button)return;ghost=Infinity;ghostId=e.pointerId;if(ev=='pointerup')ghost=performance.now()+400;go(e)};
+ b.addEventListener('pointerdown',e=>{from=e.pointerId;if(ev=='pointerdown')run(e)});
+ if(ev=='pointerup')b.addEventListener('pointerup',e=>{if(from===e.pointerId)run(e);from=null})}
+for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(ghost===Infinity&&e.pointerId===ghostId)ghost=performance.now()+400},true);
+document.addEventListener('click',e=>{if(e.detail&&performance.now()<ghost){e.preventDefault();e.stopPropagation()}},true); // pas de clic fantôme sur l'écran d'après
+for(const id of['pause','leave'])press(id,'pointerdown');for(const id of['resume','quit','again','home'])press(id,'pointerup');
 let LT=0;
 /* Décor de l'accueil : un saloon au crépuscule, dessiné une fois par taille d'écran */
 let BG=null;
@@ -1176,8 +1188,9 @@ const root=document.documentElement,goFull=root.requestFullscreen||root.webkitRe
 const isFull=()=>document.fullscreenElement||document.webkitFullscreenElement;let firstTap=true;
 function full(){if(installed||!goFull||isFull())return;try{const p=goFull.call(root,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 document.addEventListener('click',e=>{if(firstTap||e.target.closest('#play,#again')){firstTap=false;full()}},true);
-for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{$('top').classList.toggle('croix',!!isFull()&&navigator.maxTouchPoints>1&&/Mac|iPad/.test(navigator.platform));resize();setTimeout(resize,300)});
+for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{navTop();$('top').classList.toggle('croix',!!isFull()&&navigator.maxTouchPoints>1&&/Mac|iPad/.test(navigator.platform));resize();setTimeout(resize,300)});
 cv.addEventListener('touchmove',e=>e.preventDefault(),{passive:false}); // un glissement du joystick ne doit pas fermer le plein écran
+const navTop=()=>{root.classList.toggle('nav',touch&&!installed&&!isFull());scrollTo(0,0)};navTop();addEventListener('resize',navTop);
 $('fstip').hidden=!!(installed||goFull);
 menu();requestAnimationFrame(frame);
 </script>
