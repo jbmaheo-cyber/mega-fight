@@ -4,6 +4,7 @@ Chaque évolution du jeu est gardée ici. Pour revenir en arrière, il suffit de
 
 | Sauvegarde | Contenu |
 |---|---|
+| [40](https://github.com/jbmaheo-cyber/mega-fight/tree/33f009936502fc99c0abb473367362b7f6398544) | Bruitages d'attaque entièrement refaits, bien plus horribles ; manche violette pour la main d'os de Ryanah |
 | [39](https://github.com/jbmaheo-cyber/mega-fight/tree/5eb4edda4838358d81ad84d0a6341b7d25f32d98) | Ryanah, reine des ténèbres, remplace Voltan : robe de velours, diadème, longue chevelure, griffes noires et trois tenues |
 | [38](https://github.com/jbmaheo-cyber/mega-fight/tree/d9733d862737b5c3e5bd0d96e2922334e74002ae) | Un bruitage d'horreur propre à chaque super, entendu par tous les joueurs ; menu À propos avec le numéro de version |
 | [37](https://github.com/jbmaheo-cyber/mega-fight/tree/7e128c96c401c84d2414c90e68d5525a6b142c90) | Sauvegarde automatique seule, bouton Remise à zéro dans les Réglages, plus de codes à copier |
