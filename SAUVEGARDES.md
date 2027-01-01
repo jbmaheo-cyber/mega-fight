@@ -4,6 +4,7 @@ Chaque évolution du jeu est gardée ici. Pour revenir en arrière, il suffit de
 
 | Sauvegarde | Contenu |
 |---|---|
+| [28](https://github.com/jbmaheo-cyber/mega-fight/tree/6ea908036caf1ba2da46ed20e4d3dbff503f2190) | Esprits resculptés en 3D adulte : rapace des tempêtes, drake de lave, heaume de glace, crâne de cerf, dragon d'orage |
 | [27](https://github.com/jbmaheo-cyber/mega-fight/tree/a2a44d00f7c99b749b3555c1aa1814ef13777788) | Améliorations, skins, armes et esprits payants pour tous sauf Sacha ; code admin redemandé à chaque lancement |
 | [26](https://github.com/jbmaheo-cyber/mega-fight/tree/8bc8856eaf1d4870a962741ff5ee05f481e4c623) | Tous les héros resculptés en 3D, style adulte : armures, tissus et cuir usés, visages sérieux |
 | [25](https://github.com/jbmaheo-cyber/mega-fight/tree/5f90dcb3a2ba662e457863c06e892eeaca2ebc73) | Départ sans pièce ni gemme : tout se gagne en bataille |
