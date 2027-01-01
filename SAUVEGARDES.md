@@ -4,6 +4,7 @@ Chaque évolution du jeu est gardée ici. Pour revenir en arrière, il suffit de
 
 | Sauvegarde | Contenu |
 |---|---|
+| [31](https://github.com/jbmaheo-cyber/mega-fight/tree/62fe9053873bc50958fc0f122d309ce7e2a045a7) | Tous les menus en style gothique (boutique, héros, pass, modes, niveaux, réglages, en ligne, admin, pause, fin de partie) |
 | [30](https://github.com/jbmaheo-cyber/mega-fight/tree/e1c6aa4c71db7bc07a373e3c8a915f445b9cd3ca) | Boss terrifiants en 3D, armes macabres, accueil gothique, musique d'épouvante, boutons remontés, tête de mort sur le bouton d'arme |
 | [29](https://github.com/jbmaheo-cyber/mega-fight/tree/d50381293debff13c4da9b68a111cef33609ef01) | Décor maudit en 3D (cimetière, manoir à l'accueil), spectres pour Sacha, 3D pour tous (mode 2D retiré), bouton plein écran partout |
 | [28](https://github.com/jbmaheo-cyber/mega-fight/tree/6ea908036caf1ba2da46ed20e4d3dbff503f2190) | Esprits resculptés en 3D adulte : rapace des tempêtes, drake de lave, heaume de glace, crâne de cerf, dragon d'orage |
