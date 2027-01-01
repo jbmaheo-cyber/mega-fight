@@ -6,7 +6,7 @@ Les noms des menus peuvent varier un peu selon la version de Stripe ou de Cloudf
 ## 1. Stripe : le lien de paiement
 1. Créez un compte sur https://dashboard.stripe.com et restez en **mode test** (ou « environnement de test »).
 2. Ouvrez **Payment Links**, puis créez un lien.
-3. Produit : `Pass royal Mega Fight`, **12,00 EUR**, paiement **unique**, quantité non modifiable.
+3. Produit : `Pass royal Mega Fight`, **10,00 EUR**, paiement **unique**, quantité non modifiable.
 4. Onglet **Après le paiement** : choisissez la redirection vers votre site et collez exactement :
 
    ```

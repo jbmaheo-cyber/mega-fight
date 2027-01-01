@@ -4,7 +4,7 @@
      CLE_STRIPE   clé Stripe limitée, « Checkout Sessions » en lecture seule (rk_test_... puis rk_live_...)
      PHRASE       une longue phrase au hasard, 20 caractères ou plus, à ne plus changer */
 const ORIGINES = ['https://jbmaheo-cyber.github.io'];
-const PRIX = 1200, MONNAIE = 'eur'; // 12,00 €, avant réduction éventuelle
+const PRIX = 1000, MONNAIE = 'eur'; // 10,00 €, avant réduction éventuelle
 const LET = 'ABCDEFGHJKMNPQRSTUVWXYZ', JOUEUR = new RegExp('^[' + LET + ']{5}$');
 
 const reel = env => /^(rk|sk)_live_/.test(env.CLE_STRIPE);
