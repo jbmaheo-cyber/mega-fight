@@ -52,7 +52,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #lobby button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #top.croix{padding-left:64px} /* bouton de fermeture imposé par Safari sur iPad */
 /* Dans Safari, le bord du haut sert à rouvrir la barre d'adresse : les boutons de la partie descendent */
-html.nav #hud #pause{top:58px}html.nav #hud #leave{top:118px}#hud #pause:active,#hud #leave:active{filter:brightness(1.3)}
+#hud #fsb{top:12px;right:128px;width:56px;min-height:48px;padding:0;display:grid;place-items:center;touch-action:none}#hud #fsb[hidden]{display:none}#hud #fsb::after{content:"";position:absolute;inset:-15px 0 -12px -14px}#hud #fsb:active{filter:brightness(1.3)}html.nav #hud #fsb{top:58px}html.nav #hud #pause{top:58px}html.nav #hud #leave{top:118px}#hud #pause:active,#hud #leave:active{filter:brightness(1.3)}
 /* Fenêtre Héros */
 #heros>div{width:min(900px,100%);padding:16px 18px}#hbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:10px;text-align:left}
 #cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-content:start}#cards button{margin:0;padding:4px 2px 7px;font-size:16px;line-height:1.1;display:grid;justify-items:center;border-radius:14px}#cards canvas{width:min(100%,84px);height:auto}#cards small{font-size:13px;color:#cfd8ff}#cards small i{font-style:normal}
@@ -140,7 +140,7 @@ html.nav #hud #pause{top:58px}html.nav #hud #leave{top:118px}#hud #pause:active,
 
 <div id="hud" hidden>
  <div id="score" class="t"></div><div id="feed"></div><div id="big" class="t" aria-live="polite"></div>
- <button id="pause">Pause</button><button id="leave" hidden>Quitter</button>
+ <button id="pause">Pause</button><button id="fsb" aria-label="Plein écran" hidden><svg viewBox="0 0 28 28" width="28" height="28"><path d="M4 10V4h6M18 4h6v6M24 18v6h-6M10 24H4v-6" fill="none" stroke="#fff" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="leave" hidden>Quitter</button>
 </div>
 <div class="over" id="net" role="dialog" aria-labelledby="nt" hidden><div><h2 id="nt">Jouer en ligne</h2><div id="nbox" aria-live="polite"></div><button id="nok">Retour</button></div></div>
 <div class="over" id="modes" role="dialog" aria-labelledby="mt" hidden><div><h2 id="mt">Modes de jeu</h2><div id="mlist"></div><button id="mok">Retour</button></div></div>
@@ -1351,8 +1351,10 @@ function full(){if(installed||!goFull||isFull())return;try{const p=goFull.call(r
 document.addEventListener('click',e=>{if(firstTap||e.target.closest('#play,#again')){firstTap=false;full()}},true);
 for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{navTop();$('top').classList.toggle('croix',!!isFull()&&navigator.maxTouchPoints>1&&/Mac|iPad/.test(navigator.platform));resize();setTimeout(resize,300)});
 cv.addEventListener('touchmove',e=>e.preventDefault(),{passive:false}); // un glissement du joystick ne doit pas fermer le plein écran
-const navTop=()=>{root.classList.toggle('nav',touch&&!installed&&!isFull());scrollTo(0,0)};navTop();addEventListener('resize',navTop);
+const navTop=()=>{root.classList.toggle('nav',touch&&!installed&&!isFull());$('fsb').hidden=!!(installed||!goFull||isFull());scrollTo(0,0)};navTop();addEventListener('resize',navTop);
 $('fstip').hidden=!!(installed||goFull);
+/* Bouton de retour au plein écran : au relâchement du doigt, car Safari refuse à l'appui */
+let fsT=0;const back=e=>{e.preventDefault();e.stopPropagation();const n=performance.now();if(n-fsT<400)return;fsT=n;full()};for(const k of['touchend','click'])$('fsb').addEventListener(k,back);
 menu();requestAnimationFrame(frame);
 </script>
 </body>
