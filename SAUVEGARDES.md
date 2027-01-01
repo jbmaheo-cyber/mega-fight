@@ -4,6 +4,7 @@ Chaque évolution du jeu est gardée ici. Pour revenir en arrière, il suffit de
 
 | Sauvegarde | Contenu |
 |---|---|
+| [44](https://github.com/jbmaheo-cyber/mega-fight/tree/c66e85c00416f1911211e6f201ac3fb36eae3d62) | Bouton Envoyer par e-mail pour le code du pass royal |
 | [43](https://github.com/jbmaheo-cyber/mega-fight/tree/acc4678452ed28ac401ec5dd880ae39d6e79e6a4) | Paiement du pass royal par Stripe prêt, en mode essai seulement : vérification, code affiché et pass ouvert tout seul |
 | [42](https://github.com/jbmaheo-cyber/mega-fight/tree/1ea7822123b6fb0d0ece1be29d61a66b97e27288) | Pass royal à 12 € : un cadeau de plus à chaque palier, tas de pièces, cristaux et 6 armes ; ouverture par code de l'administrateur |
 | [41](https://github.com/jbmaheo-cyber/mega-fight/tree/0136e1e24f2ecfb9ac350083938a13fa163e5bc8) | Volumes séparés pour la musique et pour les attaques, réglables pendant la partie dans le menu Pause |
