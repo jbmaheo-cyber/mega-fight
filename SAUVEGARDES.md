@@ -4,6 +4,7 @@ Chaque évolution du jeu est gardée ici. Pour revenir en arrière, il suffit de
 
 | Sauvegarde | Contenu |
 |---|---|
+| [38](https://github.com/jbmaheo-cyber/mega-fight/tree/d9733d862737b5c3e5bd0d96e2922334e74002ae) | Un bruitage d'horreur propre à chaque super, entendu par tous les joueurs ; menu À propos avec le numéro de version |
 | [37](https://github.com/jbmaheo-cyber/mega-fight/tree/7e128c96c401c84d2414c90e68d5525a6b142c90) | Sauvegarde automatique seule, bouton Remise à zéro dans les Réglages, plus de codes à copier |
 | [36](https://github.com/jbmaheo-cyber/mega-fight/tree/9de3cdd3f2b8b093bebd7210b765a7eea2f0338d) | Attaques d'horreur : haleine puante, nunchakus tête de mort, poupées vaudou... et supers avec apparition géante |
 | [35](https://github.com/jbmaheo-cyber/mega-fight/tree/cdf271b49f9573f6e026840856f34ffd2acf3214) | Plus jamais de dessin 2D : si la puce 3D de l'iPad ne répond pas, le jeu affiche des images 3D calculées d'avance (héros, esprits, tirs). Sacha toujours visible |
