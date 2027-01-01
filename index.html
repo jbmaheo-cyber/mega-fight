@@ -815,17 +815,23 @@ function bot(b,dt){
 
 /* ---------- Ultra destruction, réservée à Sacha : la Mort en personne fauche toute la carte ---------- */
 const ULTRA={blow:1.15,end:2.5}; // pas de recharge : prête dès que la Mort est repartie
-const hasUltra=b=>b.k=='sacha'&&!G.multi&&!isGuest();
-function ultra(){const b=G.me;if(!hasUltra(b)||G.ult<1||G.reap||b.out||b.dead||G.intro>0||G.over||paused)return false;G.ult=0;G.reap={t:0,hit:false};b.k0=1;b.rev=1;G.msgT=0;play(SUP,'mort',b,true);return true}
-function reapStep(dt){const r=G.reap;if(!r){G.ult=1;return}r.t+=dt;if(!r.hit&&r.t>=ULTRA.blow){r.hit=true;if(!G.over)doom()}if(r.t>=ULTRA.end)G.reap=null}
-function doom(){const me=G.me,near=(x,y)=>hyp(x-me.x,y-me.y)<T*9;play(BOOM,'mort',me,true);if(!calm)G.shake=16;
+const hasUltra=b=>b.k=='sacha';
+function ultra(b=G.me){if(!hasUltra(b)||G.reap||b.out||b.dead||G.over||paused||G.hold)return false;if(G.intro>0){if(b===G.me)G.ultQ=true;return false} // demandée pendant le décompte : part au signal
+ b.k0=1;b.rev=1;if(isGuest()){NET.acts.push([++NET.aid,'u',1,0,-1]);if(NET.acts.length>6)NET.acts.shift();NET.next=0;reapOn({t:0,hit:false,wait:1});return true}
+ G.ult=0;G.msgT=0;reapOn({t:0,hit:false,o:b});return true}
+function reapOn(r){G.reap=r;G.ultQ=false;play(SUP,'mort',null,true)}
+/* L'invité voit la Mort de l'hôte : t vient des images reçues */
+function reapNet(t){const r=G.reap;if(t>0){if(r){if(Math.abs(r.t-t)>.35)r.t=t;r.wait=0}else if(t<ULTRA.blow)reapOn({t,hit:false})}else if(r&&(!r.wait||r.t>.9)&&r.t<ULTRA.blow)G.reap=null}
+function reapSee(dt){const r=G.reap;if(!r){if(G.ultQ&&G.intro<=0)ultra();return}r.t+=dt;if(!r.hit&&r.t>=ULTRA.blow){r.hit=true;play(BOOM,'mort',null,true);if(!calm)G.shake=16}if(r.t>=ULTRA.end)G.reap=null}
+function reapStep(dt){const r=G.reap;if(!r){G.ult=1;if(G.ultQ)ultra();return}r.t+=dt;if(!r.hit&&r.t>=ULTRA.blow){r.hit=true;if(!G.over)doom(r.o)}if(r.t>=ULTRA.end)G.reap=null}
+function doom(me){const near=(x,y)=>hyp(x-me.x,y-me.y)<T*9;play(BOOM,'mort',null,true);if(!calm)G.shake=16;
  G.warns=[];G.shots=[];G.lobs=[];G.bolts=[];G.ghosts=[];for(const a of[T*3,T*7,T*12])ring(me.x,me.y,a,'#b46bff');
  // le décor : les caisses lâchent leur contenu, murs et cactus disparaissent
  for(const k of Object.keys(G.crates)){const[i,j]=k.split(',').map(Number);if(at(i,j)=='c')crate((i+.5)*T,(j+.5)*T,1e9,null);else{delete G.crates[k];G.map[j][i]='.'}}
  G.map.forEach((w,j)=>w.forEach((c,i)=>{if(c!='#'&&c!='v')return;w[i]='.';const x=(i+.5)*T,y=(j+.5)*T;if(near(x,y))burst(x,y,c=='v'?'#a860f0':'#d9783f',4,210)}));
- const gems=()=>{if(G.mode!='royale'||!G.pearls.length)return;const n=G.pearls.length;G.pearls=[];G.found+=n;S.gems+=n;save();G.num.push({x:me.x,y:me.y-54,v:'+'+n+' gemmes',t:-.8,col:'#8ffcf0'})}; // la partie peut finir sur ce coup
+ const gems=()=>{if(G.mode!='royale'||!G.pearls.length)return;const n=G.pearls.length;G.pearls=[];if(me.net){me.found+=n;return}if(me!==G.me)return;G.found+=n;S.gems+=n;save();G.num.push({x:me.x,y:me.y-54,v:'+'+n+' gemmes',t:-.8,col:'#8ffcf0'})}; // la partie peut finir sur ce coup
  G.doom=true;for(const b of[...G.bosses])if(!b.out){b.by.set(me,(b.by.get(me)||0)+b.hp);me.dmg+=b.hp;b.hp=0;bossDown(b,me)}G.bosses=[];G.T=G.B;
- const L=G.B.filter(b=>b!==me&&!b.out&&!b.dead&&b.k!='sacha');for(const e of L.filter(e=>e.team===me.team)){e.shield=0;die(e,null)}
+ const L=G.B.filter(b=>b!==me&&!b.out&&!b.dead&&b.k!='sacha');for(const e of L.filter(e=>e.team===me.team&&!e.human)){e.shield=0;die(e,null)} // un vrai joueur de son équipe est épargné
  if(G.mode=='royale')for(const e of L)for(;e.pearls>0;e.pearls--)drop(e.x,e.y);gems();
  for(const e of L.filter(e=>e.team!==me.team)){me.dmg+=Math.max(0,e.hp);e.shield=0;die(e,me)}G.doom=false;if(!G.over)say('Ultra destruction !',2)}
 /* La Mort, en grand par-dessus la partie */
@@ -1222,7 +1228,7 @@ function unbits(s){let n=0;G.crates={};G.map.forEach((r,j)=>r.forEach((c,i)=>{co
 const pk=L=>L.map(a=>a.join()).join(';'),un=(s,n,max=80)=>typeof s=='string'&&s?s.split(';').slice(0,max).map(a=>{const q=a.split(',');for(let i=0;i<n;i++)q[i]=num0(q[i]);return q}):[];
 function snapshot(){G.focus=G.B.filter(b=>b.net).map(g=>!g.out?g:G.B.find(b=>!b.out&&b.team===g.team)||G.B.find(b=>!b.out)||g);
  const nr=o=>near2(o.x,o.y),n=G.n||[0,0],ang=o=>R(Math.atan2(o.ly,o.lx)*50),ds=o=>Math.min(...G.focus.map(f=>hyp(o.x-f.x,o.y-f.y)));
- const s={g:G.gid,q:++NET.sent,m:[R(G.left*10),R(G.intro*10),R(G.zone*100),G.wave,G.cleared,G.lead,R(G.count*10),n[0],n[1],paused?1:0],t:G.msgT>0?G.msg:'',c:bits(),
+ const s={g:G.gid,q:++NET.sent,m:[R(G.left*10),R(G.intro*10),R(G.zone*100),G.wave,G.cleared,G.lead,R(G.count*10),n[0],n[1],paused?1:0,G.reap?Math.max(1,R(G.reap.t*100)):0],t:G.msgT>0?G.msg:'',c:bits(),
   k:Object.fromEntries(G.B.filter(b=>b.net).map(b=>[bi(b),[b.xpg,b.found,b.kos,R(b.dmg)]])),
   B:pk(G.B.map(b=>b.out?[R(b.x),R(b.y),0,1,0,1]:[R(b.x),R(b.y),R(b.hp),R(b.max),ang(b),(b.shield>0?2:0)|(b.flash>0?4:0)|(b.poison>0?8:0)|(b.k0>.55?16:0)|(b.rev>0?32:0)|(b.dash>0?64:0)|(b.slow>0?128:0)|(b.fast>0?256:0)|(b.gold>0?512:0),R(b.ammo*10),R(b.sup*100),b.pearls,b.cubes,R(b.dead*10)])),
   o:pk(G.bosses.filter(b=>!b.out).map(b=>[Object.keys(BOSS).indexOf(b.k),b.ghost?1:0,R(b.x),R(b.y),R(b.hp),R(b.max),ang(b),b.flash>0?1:0])),
@@ -1236,7 +1242,7 @@ function snapshot(){G.focus=G.B.filter(b=>b.net).map(g=>!g.out?g:G.B.find(b=>!b.
  return[s,{g:G.gid,q:NET.sent,s:pk(sh),v:E}]}
 function sendAll(){if(!NET.A||!NET.Z)return;const[a,z]=snapshot();NET.A.presence({s:a}).catch(e=>NET.err=e);NET.Z.presence({s:z}).catch(e=>NET.err=e)}
 function apply(s){const m=(Array.isArray(s.m)?s.m:[]).map(v=>num0(v)),me=G.me,now=performance.now();G.q=s.q;G.seenAt=now;
- G.left=m[0]/10;G.intro=m[1]/10;G.zone=m[2]/100;G.wave=m[3];G.cleared=m[4];G.lead=m[5]<0?-1:G.team?1-m[5]:m[5];G.count=m[6]/10;G.n=G.team?[m[8],m[7]]:[m[7],m[8]];G.hold=!!m[9];const w=(s.k&&Array.isArray(s.k[G.gi])?s.k[G.gi]:[]).map(v=>num0(v));if(w.length>3){G.xp=w[0];if(w[1]>G.found){S.gems+=Math.min(20,w[1]-G.found);G.found=w[1];save()}me.kos=w[2];me.dmg=w[3]}
+ G.left=m[0]/10;G.intro=m[1]/10;G.zone=m[2]/100;G.wave=m[3];G.cleared=m[4];G.lead=m[5]<0?-1:G.team?1-m[5]:m[5];G.count=m[6]/10;G.n=G.team?[m[8],m[7]]:[m[7],m[8]];G.hold=!!m[9];reapNet((m[10]||0)/100);const w=(s.k&&Array.isArray(s.k[G.gi])?s.k[G.gi]:[]).map(v=>num0(v));if(w.length>3){G.xp=w[0];if(w[1]>G.found){S.gems+=Math.min(60,w[1]-G.found);G.found=w[1];save()}me.kos=w[2];me.dmg=w[3]}
  const t=str(s.t,80);if(t&&t!==G.msg)sfx.alarm();G.msg=t;G.msgT=t?1:0;if(typeof s.c=='string'&&s.c!==G.bits){G.bits=s.c;unbits(s.c)}
  un(s.B,11,12).forEach((a,i)=>{const b=G.B[i];if(!b)return;const was=b.dead,f=a[5];b.tx=a[0];b.ty=a[1];if(G.q0===undefined||hyp(b.x-b.tx,b.y-b.ty)>T*3){b.x=b.tx;b.y=b.ty}b.out=!!(f&1);if(b.out){b.hp=0;return}
   b.hp=a[2];b.max=a[3]||1;if(b!==me||b.k0<=0&&touch){b.ta=a[4]/50;if(b!==me){b.lx=Math.cos(b.ta);b.ly=Math.sin(b.ta)}}b.shield=f&2?.3:0;b.flash=f&4?.1:0;b.poison=f&8?1:0;if(f&16&&b!==me)b.k0=1;b.rev=f&32?.3:0;b.dash=f&64?.2:0;b.slow=f&128?.2:0;b.fast=f&256?.2:0;b.gold=f&512?.2:0;b.ammo=a[6]/10;b.sup=a[7]/100;b.pearls=a[8];b.cubes=a[9];b.dead=a[10]/10;if(was&&!b.dead){b.x=b.tx;b.y=b.ty}if(b===me&&b.dead&&!was)sfx.ko()});
@@ -1255,15 +1261,15 @@ function applyShots(s){G.qz=s.q;
   if(k=='z')G.fx.push({zap:[x,y,num0(c),num0(d)],x:0,y:0,t:0,T:.25});
   if(k=='n'&&(d===gi||f===gi)){G.num.push({x,y,v:num0(c),t:0,col:f===gi?'#ff4f5e':'#fff'});if(Object.hasOwn(HIT,e[7]))play(HIT,e[7],{x,y},true)}
   if(k=='m'&&f===gi)G.num.push({x,y,v:str(String(c),16),t:0,col:hex(d)});
-  if(k=='k'){const v=G.B[a];if(v)feed(tell(v,G.B[b]||(Object.hasOwn(BOSS,c)?{boss:true,f:BOSS[c]}:null),G.me))}
+  if(k=='k'){const v=G.B[a];G.doom=!!(G.reap&&G.reap.t>.8);if(v)feed(tell(v,G.B[b]||(Object.hasOwn(BOSS,c)?{boss:true,f:BOSS[c]}:null),G.me));G.doom=false}
   if(k=='f')feed(str(a,90));if(k=='g'&&a===gi)sfx.pearl();
-  if(k=='s'){const bank=a=='t'?SHOT:a=='u'?SUP:BOOM;if(Object.hasOwn(bank,b))play(bank,b,{x:num0(c),y:num0(d)},f===gi||f===-2)}}}
+  if(k=='s'){const bank=a=='t'?SHOT:a=='u'?SUP:BOOM;if(b!='mort'&&Object.hasOwn(bank,b))play(bank,b,{x:num0(c),y:num0(d)},f===gi||f===-2)}}}
 
 const hex=c=>/^#[0-9a-f]{6}$|^#fff$/i.test(c)?c:'#ffffff';
 function act(kind,b,ax,ay,d){if(b.dead||b.out||b.dash>0||G.intro>0||G.over||paused||G.hold)return false;if(kind=='t'?b.ammo<1||b.cd>0:b.sup<1)return false;b.cd=.32;b.k0=1;b.lx=ax;b.ly=ay;if(kind=='t')b.ammo--;else b.sup=0;
  NET.acts.push([++NET.aid,kind,+ax.toFixed(3),+ay.toFixed(3),d===undefined?-1:R(d)]);if(NET.acts.length>6)NET.acts.shift();NET.next=0;return true}
 /* L'invité : son héros réagit tout de suite, le reste suit l'hôte */
-function gstep(dt){const rd=m=>{const p=m&&m.peers().find(p=>p.peer===NET.host);return p&&p.presence.s},s=rd(NET.A),z=rd(NET.Z);if(s&&s.g===G.gid&&s.q!==G.q)apply(s);if(z&&z.g===G.gid&&z.q!==G.qz&&G.q!==undefined)applyShots(z);if(G.hold)return;G.t+=dt;const me=G.me,ease=(o,r)=>{const q=1-Math.exp(-dt*r);o.x+=(o.tx-o.x)*q;o.y+=(o.ty-o.y)*q};
+function gstep(dt){const rd=m=>{const p=m&&m.peers().find(p=>p.peer===NET.host);return p&&p.presence.s},s=rd(NET.A),z=rd(NET.Z);if(s&&s.g===G.gid&&s.q!==G.q)apply(s);if(z&&z.g===G.gid&&z.q!==G.qz&&G.q!==undefined)applyShots(z);if(G.hold)return;G.t+=dt;reapSee(dt);const me=G.me,ease=(o,r)=>{const q=1-Math.exp(-dt*r);o.x+=(o.tx-o.x)*q;o.y+=(o.ty-o.y)*q};
  for(const b of G.B){if(b.out||b.dead||b.tx===undefined)continue;b.t+=dt;b.cd-=dt;b.k0=Math.max(0,b.k0-dt*5);const ox=b.x,oy=b.y;let mv=0;
   if(b===me&&!G.over&&b.dash<=0){let[mx,my]=paused?[0,0]:control(b);if(G.intro>0)mx=my=0;mv=hyp(mx,my);NET.mx=mx;NET.my=my;const v=b.f.spd*(b.slow>0?.5:1)*(b.fast>0?1.4:1);b.x+=mx*v*dt;b.y+=my*v*dt;push(b,17);if(hyp(b.tx-b.x,b.ty-b.y)>T*1.8){b.x=b.tx;b.y=b.ty}else ease(b,mv?2.5:7);push(b,17);if(mv&&b.k0<=0&&touch){b.lx=mx/mv;b.ly=my/mv}}
   else{ease(b,14);mv=hyp(b.x-ox,b.y-oy)/dt>25?1:0}
@@ -1274,7 +1280,7 @@ function gstep(dt){const rd=m=>{const p=m&&m.peers().find(p=>p.peer===NET.host);
 /* L'hôte lit les commandes de l'invité */
 function netCtl(b,dt){const p=peerOf(b.net.id),i=p&&p.presence.i;if(!i||i.g!==G.gid)return[0,0];
  if(Array.isArray(i.q))for(const a of i.q.slice(0,8))if(Array.isArray(a)&&a[0]>b.net.last){b.net.last=a[0];b.todo.push({k:a[1],x:num0(a[2]),y:num0(a[3]),d:num0(a[4],-1),t:.35})}
- for(const a of b.todo)a.t-=dt;b.todo=b.todo.filter(a=>a.t>0).slice(-6);const a=b.todo[0];if(a){const l=hyp(a.x,a.y);if(!l||(a.k=='s'?superb:shoot)(b,a.x/l,a.y/l,a.d<0?undefined:a.d))b.todo.shift()}
+ for(const a of b.todo)a.t-=dt;b.todo=b.todo.filter(a=>a.t>0).slice(-6);const a=b.todo[0];if(a){const l=hyp(a.x,a.y);if(!l||(a.k=='u'?ultra(b):(a.k=='s'?superb:shoot)(b,a.x/l,a.y/l,a.d<0?undefined:a.d)))b.todo.shift()}
  let x=num0(i.x),y=num0(i.y);const l=hyp(x,y);if(l>1){x/=l;y/=l}if(i.a!==null&&b.k0<=0){b.lx=Math.cos(num0(i.a));b.ly=Math.sin(num0(i.a))}return[x,y]}
 /* Une fois par image : qui est là, qui part, qu'envoyer */
 function netTick(){if(!NET.room)return;const now=performance.now();
