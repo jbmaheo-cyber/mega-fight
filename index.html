@@ -255,7 +255,7 @@ const PETS={
  foudre:{name:'Tonnerre',d:'Dégâts et vitesse +8 %. Ses éclairs frappent jusqu\'à 3 ennemis.',cost:0,col:'#ffe83d',pow:1.08,spd:1.08,hit:480,zap:3},
  etoile:{name:'Étoile rouge',d:'Réservée à Sacha. Vie, dégâts et gains multipliés par 100. Lance sans arrêt des mini étoiles : un joueur touché est éliminé.',admin:1,cost:0,col:'#ff2a3d',pow:100,life:100,gain:100,spd:1.5,rain:.5}
 };
-const petOk=(id,k)=>PETS[id]&&(!PETS[id].admin||k=='sacha')?id:'',petOf=k=>petOk(S.pet,k); // l'étoile rouge ne suit que Sacha
+const petOk=(id,k)=>PETS[id]&&(!PETS[id].admin||k=='sacha')?id:'',petOf=k=>k=='sacha'||S.pets[S.pet]==1?petOk(S.pet,k):''; // l'étoile rouge ne suit que Sacha
 /* ---------- Pass d'XP : 100 paliers, un tous les 20 XP ---------- */
 const PASS=100,STEP=20,PSKIN={10:'voltan:cosmique',30:'kazemi:spectre',50:'ressort:banquise',70:'poulpo:amethyste',90:'lunar:eclipse'};
 function reward(t){if(t==PASS)return{k:'pet',txt:'Esprit de la foudre'};if(PSKIN[t]){const[a,b]=PSKIN[t].split(':');return{k:'skin',id:PSKIN[t],txt:'Skin '+SKINS[a][b].name}}
@@ -300,14 +300,15 @@ let S={coins:0,gems:0,size:1,best:{},own:{},wp:{},sk:{},skl:{},pets:{},pet:'',pt
 S.me='voltan';
 try{const now=localStorage.getItem('canyon-rumble'),old=now?null:localStorage.getItem('reef-rumble');Object.assign(S,JSON.parse(now||old||'{}'));
  if(old){const to={pinch:'voltan',dart:'kazemi',puff:'ressort',chomp:'poulpo',glim:'lunar',sacha:'sacha'},mv=o=>Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[to[k]||k,v]));S.tro=mv(S.tro);S.lvl=mv(S.lvl);S.me=to[S.me]}}catch(e){} // reprend la progression de l'ancienne version
+S.admin=false; // le code est redemandé à chaque lancement
 inherit(S);if(!F[S.me]||S.me=='sacha'&&!S.admin)S.me='voltan';if(S.mus!==''&&!['west','ninja','pirate','energie','nuit'].includes(S.mus))S.mus='west';S.vol=Number.isFinite(S.vol)?clamp(Math.round(S.vol),0,10):5;{const o={Easy:2,Normal:5,Fierce:9}[S.diff];if(o)S.diff=S.top=o} // anciens réglages des bots convertis en niveaux
 if(!MODES[S.mode])S.mode=S.mode=='solo'?'surv':'pearl';if(!SIZES[S.size])S.size=1;
-const save=()=>{try{localStorage.setItem('canyon-rumble',JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem('canyon-rumble',JSON.stringify({...S,admin:false}))}catch(e){}};
 /* Vérifie une sauvegarde, d'où qu'elle vienne : bons types, objets connus seulement */
 function tidy(o){const n=(v,m=1e7)=>Math.floor(clamp(+v||0,0,m)),map=(src,ok,f)=>Object.fromEntries(Object.entries(src&&typeof src=='object'?src:{}).filter(([k,v])=>ok(k,v)).map(([k,v])=>[k,f(v)]));
  o.coins=n(o.coins);o.gems=n(o.gems);o.xp=n(o.xp);o.tro=map(o.tro,k=>F[k],v=>n(v));o.lvl=map(o.lvl,k=>F[k],v=>clamp(n(v),1,9));if(o.best&&o.best.death){o.best={...o.best,death5:o.best.death}}o.best=map(o.best,k=>/^death([1-9]|10)$/.test(k),v=>n(v,600));o.top=o.top===undefined?5:clamp(n(o.top),1,LEVELS+1);if(!NICKS.includes(o.nick))o.nick='';if('diff'in o)o.diff=clamp(n(o.diff),1,Math.min(LEVELS,o.top));
  o.own=map(o.own,k=>WEAPONS[k],()=>1);o.skl=map(o.skl,k=>{const[a,b]=k.split(':');return SKINS[a]&&SKINS[a][b]},v=>clamp(n(v),1,3));o.wp=map(o.wp,(k,v)=>F[k]&&k!='sacha'&&o.own[v],v=>v);o.sk=map(o.sk,(k,v)=>F[k]&&o.skl[k+':'+v],v=>v);
- o.pets=map(o.pets,k=>PETS[k],()=>1);if(!o.pets[o.pet])o.pet='';o.pts=n(o.pts,99);o.cl=(String(o.cl||'').replace(/[^01]/g,'')+'0'.repeat(PASS)).slice(0,PASS);return o}
+ o.pets=map(o.pets,k=>PETS[k],v=>v==2?2:1);if(!o.pets[o.pet])o.pet='';o.pts=n(o.pts,99);o.cl=(String(o.cl||'').replace(/[^01]/g,'')+'0'.repeat(PASS)).slice(0,PASS);return o}
 tidy(S);
 /* Les 60 pièces offertes autrefois : reprises, avec l'amélioration qu'elles ont payée, à qui n'a encore fait aucune bataille */
 if(!S.admin&&!S.xp&&!S.gems){const L=Object.values(S.lvl).reduce((a,v)=>a+25*v*(v-1),0);if(L+S.coins==60){S.coins=0;S.lvl={};save()}}
@@ -1223,7 +1224,7 @@ const cell=(x,y)=>{const r=G.map[Math.floor(y/T)];return r&&r[Math.floor(x/T)]||
 const at=(c,r)=>G.map[r]&&G.map[r][c]||'#';
 const block=ch=>ch=='#'||ch=='~'||ch=='c'||ch=='v',stopShot=ch=>ch=='#'||ch=='c'||ch=='v';
 const foe=(a,b)=>a.team!==b.team;
-function fighter(k,team,x,y,me,J){const om=k!='sacha'?0:me?ombOk(S.omb):J?J.om:0, hu=me||J,lk=me?look(k):J?J.look:null,pt=petOk(me?S.pet:J?J.pet:'',k),P=PETS[pt]||{},g=hu?gear(k,lk):F[k],f=hu?{...g,spd:k=='sacha'?180*vitOk(me?S.vit:J.vit):g.spd*(P.spd||1)}:g,lv=me?lvl(k):J?J.lv:1+Math.min(4,lvl(S.me)-1)*.8,m=1+(lv-1)*.06,hm=m*(G.mode=='pearl'?1:1.4)*(P.life||1);
+function fighter(k,team,x,y,me,J){const om=k!='sacha'?0:me?ombOk(S.omb):J?J.om:0, hu=me||J,lk=me?look(k):J?J.look:null,pt=(me?petOf(k):petOk(J?J.pet:'',k)),P=PETS[pt]||{},g=hu?gear(k,lk):F[k],f=hu?{...g,spd:k=='sacha'?180*vitOk(me?S.vit:J.vit):g.spd*(P.spd||1)}:g,lv=me?lvl(k):J?J.lv:1+Math.min(4,lvl(S.me)-1)*.8,m=1+(lv-1)*.06,hm=m*(G.mode=='pearl'?1:1.4)*(P.life||1);
  return{om,net:J?J.g:null,nick:J?J.nick:'',todo:[],xpg:0,found:0,k,f,v:lk,pet:pt,petcd:0,arm:P.arm||1,px:x-34,py:y-42,team,me,human:!!hu,r:0,poison:0,ptick:0,haunt:0,x,y,sx:x,sy:y,hp:f.hp*hm,max:f.hp*hm,pow:m*(hu?P.pow||1:team===0||G.vs?1:DIFF[S.diff].dmg),ammo:3,sup:0,lx:0,ly:team==1?1:-1,walk:0,t:rnd(9),k0:0,cd:0,kx:0,ky:0,rev:0,hurt:9,flash:0,shield:2,pearls:0,cubes:0,dead:0,out:false,dash:0,slow:0,fast:0,gold:0,kos:0,dmg:0,think:rnd(.4),path:[],side:1,sideT:0,react:0,stuck:0,healed:0}}
 function start(){
  const gst=isGuest()&&NET.cfg,C=gst||S,hs=isHost()&&NET.guests.length>0,PL=hs?NET.guests:[];if(isGuest()&&!gst)return;if(hs)NET.gid=Date.now()%1e9;
@@ -1800,7 +1801,8 @@ $('mus').onchange=e=>{S.mus=e.target.value;save();music()};$('vol').oninput=e=>{
 let tab='w',ask='';
 const coin=c=>c=='gems'?'<i class="ge" aria-label="gemmes"></i>':'<i aria-label="pièces"></i>';
 /* Le joueur qui a entré le code de Sacha achète tout sans rien dépenser */
-function rich(){return S.admin}function purse(c){return rich()?'∞':S[c]}
+/* Seul Sacha est illimité : les autres héros paient avec ce qui a été gagné en bataille */
+function rich(){return S.admin&&S.me=='sacha'}function purse(c){return rich()?'∞':S[c]}
 function pay(key,cost,cur,go){ // premier appui : confirmer, deuxième : acheter
  if(!rich()&&S[cur]<cost)return;if(!rich()&&ask!==key){ask=key;return shop()}ask='';if(!rich())S[cur]-=cost;go();save();sfx.win();hop=1;shop()}
 const buyBtn=(key,cost,cur,label)=>{const ok=rich()||S[cur]>=cost;return`<button class="buy" data-buy="${key}" ${ok?'':'disabled'}>${rich()?label+', gratuit':(ask===key?'Confirmer ? ':label+' ')+cost+' '+coin(cur)}</button>`};
@@ -1808,9 +1810,9 @@ function shop(){const k=S.me,f=F[k],L=look(k);$('sc').textContent=purse('coins')
  $('who').innerHTML=IDS.map(i=>`<button data-k="${i}" aria-pressed="${i==k}">${F[i].name}</button>`).join('');let html='';
  if(tab=='w'){$('snote').textContent=k=='sacha'?'Sacha garde toujours sa faucille des ombres.':'Arme de '+f.name+'. Une arme achetée sert à tous tes héros, sauf Sacha.';
   html=['',...Object.keys(WEAPONS)].map(id=>{const w=WEAPONS[id]||f,on=L.wp==id,own=!id||S.own[id];
-   return`<section class="${on?'on ':''}${w.cur=='gems'?'gem':''}"><canvas width="380" height="180" data-w="${id}"></canvas><h3>${w.a}</h3><p>${w.at}</p>${own?`<button data-eq="${id}" ${on||k=='sacha'?'disabled':''}>${on?'Équipée':k=='sacha'?'Pas pour Sacha':'Équiper'}</button>`:buyBtn('w:'+id,w.cost,w.cur,'Acheter')}</section>`}).join('')}
+   return`<section class="${on?'on ':''}${w.cur=='gems'?'gem':''}"><canvas width="380" height="180" data-w="${id}"></canvas><h3>${w.a}</h3><p>${w.at}</p>${own?`<button data-eq="${id}" ${on||k=='sacha'?'disabled':''}>${on?'Équipée':k=='sacha'?'Pas pour Sacha':'Équiper'}</button>`:k=='sacha'?'<button disabled>Pas pour Sacha</button>':buyBtn('w:'+id,w.cost,w.cur,'Acheter')}</section>`}).join('')}
  else if(tab=='p'){$('snote').textContent='Ton petit esprit te suit avec tous tes héros. Un seul à la fois.'+(S.admin?" L'étoile rouge ne suit que Sacha.":'');
-  html=Object.keys(PETS).filter(id=>!PETS[id].admin||S.admin&&S.me=='sacha').sort((a,b)=>(PETS[b].admin||0)-(PETS[a].admin||0)).map(id=>{const P=PETS[id],own=P.admin||S.pets[id],on=S.pet==id;return`<section class="${on?'on ':''}gem"><canvas width="380" height="220" data-p="${id}"></canvas><h3>${P.name}</h3><p>${P.d}</p>${own?`<button data-pet="${on?'':id}">${on?'Renvoyer':'Appeler'}</button>`:P.cost||rich()?buyBtn('a:'+id,P.cost||100,'gems','Acheter'):'<button disabled>Pass, palier 100</button>'}</section>`}).join('')}
+  html=Object.keys(PETS).filter(id=>!PETS[id].admin||S.admin&&S.me=='sacha').sort((a,b)=>(PETS[b].admin||0)-(PETS[a].admin||0)).map(id=>{const P=PETS[id],own=P.admin||S.pets[id]==1||k=='sacha'&&S.pets[id],on=petOf(k)==id;return`<section class="${on?'on ':''}gem"><canvas width="380" height="220" data-p="${id}"></canvas><h3>${P.name}</h3><p>${P.d}</p>${own?`<button data-pet="${on?'':id}">${on?'Renvoyer':'Appeler'}</button>`:P.cost||rich()?buyBtn('a:'+id,P.cost||100,'gems','Acheter'):'<button disabled>Pass, palier 100</button>'}</section>`}).join('')}
  else{$('snote').textContent='Niveau 1 : couleurs. Niveau 2 : accessoire. Niveau 3 : aura. Aucun effet sur la force.'+(S.pts?' Tu as '+S.pts+(S.pts>1?' points':' point')+" d'évolution.":'');const cur=(S.sk||{})[k]||'';
   html=['',...Object.keys(SKINS[k])].map(id=>{const z=SKINS[k][id],lv=z?S.skl[k+':'+id]||0:0,on=cur==id;
    return`<section class="${on?'on ':''}${z&&z.cur!='coins'?'gem':''}"><canvas width="380" height="300" data-s="${id}"></canvas><h3>${z?z.name:'Classique'}</h3><p>${!z?"La tenue d'origine.":lv?'Niveau '+lv+' sur 3':'Aperçu au niveau 3'}</p>${z&&!lv?z.cur=='pass'&&!rich()?`<button disabled>Pass, palier ${Object.keys(PSKIN).find(t=>PSKIN[t]==k+':'+id)}</button>`:buyBtn('s:'+id,z.cost,z.cur,'Acheter'):`<button data-sk="${id}" ${on?'disabled':''}>${on?'Porté':'Porter'}</button>`}${lv&&lv<3?S.pts?`<button class="buy" data-pt="${id}">Évoluer 1 point</button>`:buyBtn('e:'+id,z.evo[lv-1],z.ecur,'Évoluer'):''}</section>`}).join('')}
@@ -1820,8 +1822,8 @@ function shop(){const k=S.me,f=F[k],L=look(k);$('sc').textContent=purse('coins')
  for(const b of $('shop').querySelectorAll('[data-k]'))b.onclick=()=>{if(b.dataset.k=='sacha'&&!S.admin){$('shop').hidden=true;return askCode()}S.me=b.dataset.k;ask='';save();shop()};
  for(const b of $('slist').querySelectorAll('[data-eq]'))b.onclick=()=>{S.wp[k]=b.dataset.eq;if(!b.dataset.eq)delete S.wp[k];play(SHOT,b.dataset.eq||k,null,true);ask='';save();shop()};
  for(const b of $('slist').querySelectorAll('[data-sk]'))b.onclick=()=>{S.sk[k]=b.dataset.sk;if(!b.dataset.sk)delete S.sk[k];ask='';save();shop()};
- for(const b of $('slist').querySelectorAll('[data-buy]'))b.onclick=()=>{const key=b.dataset.buy,[t,id]=key.split(':');if(t=='a')pay(key,PETS[id].cost,'gems',()=>{S.pets[id]=1;S.pet=id});else if(t=='w'){const w=WEAPONS[id];pay(key,w.cost,w.cur,()=>{S.own[id]=1;if(k!='sacha')S.wp[k]=id})}else{const z=SKINS[k][id],n=k+':'+id,lv=S.skl[n]||0;pay(key,lv?z.evo[lv-1]:z.cost,lv?z.ecur:z.cur,()=>{S.skl[n]=lv+1;S.sk[k]=id})}};
- for(const b of $('slist').querySelectorAll('[data-pet]'))b.onclick=()=>{S.pet=b.dataset.pet;if(S.pet)S.pets[S.pet]=1;ask='';save();shop()};
+ for(const b of $('slist').querySelectorAll('[data-buy]'))b.onclick=()=>{const key=b.dataset.buy,[t,id]=key.split(':');if(t=='a')pay(key,PETS[id].cost,'gems',()=>{S.pets[id]=rich()?2:1;S.pet=id});else if(t=='w'){const w=WEAPONS[id];pay(key,w.cost,w.cur,()=>{S.own[id]=1;if(k!='sacha')S.wp[k]=id})}else{const z=SKINS[k][id],n=k+':'+id,lv=S.skl[n]||0;pay(key,lv?z.evo[lv-1]:z.cost,lv?z.ecur:z.cur,()=>{S.skl[n]=lv+1;S.sk[k]=id})}};
+ for(const b of $('slist').querySelectorAll('[data-pet]'))b.onclick=()=>{S.pet=b.dataset.pet;if(S.pet)S.pets[S.pet]||=1;ask='';save();shop()};
  for(const b of $('slist').querySelectorAll('[data-pt]'))b.onclick=()=>{const n=k+':'+b.dataset.pt;S.pts--;S.skl[n]++;S.sk[k]=b.dataset.pt;ask='';save();sfx.win();shop()};
  menu();for(const b of $('cards').children)portrait(b)}
 const openShop=z=>{if(z)tab=z;ask='';$('shop').hidden=false;shop();$('shop').scrollTop=0};$('shopb').onclick=()=>openShop();$('petb').onclick=()=>openShop('p');$('skinb').onclick=()=>openShop('s');$('herob').onclick=()=>$('heros').hidden=false;$('hok').onclick=()=>$('heros').hidden=true;$('helpb').onclick=()=>$('help').hidden=false;$('helpok').onclick=()=>$('help').hidden=true;$('prof').onclick=()=>$('setb').click();$('sok').onclick=()=>$('shop').hidden=true;
