@@ -4,6 +4,7 @@ Chaque évolution du jeu est gardée ici. Pour revenir en arrière, il suffit de
 
 | Sauvegarde | Contenu |
 |---|---|
+| [26](https://github.com/jbmaheo-cyber/mega-fight/tree/8bc8856eaf1d4870a962741ff5ee05f481e4c623) | Tous les héros resculptés en 3D, style adulte : armures, tissus et cuir usés, visages sérieux |
 | [25](https://github.com/jbmaheo-cyber/mega-fight/tree/5f90dcb3a2ba662e457863c06e892eeaca2ebc73) | Départ sans pièce ni gemme : tout se gagne en bataille |
 | [24](https://github.com/jbmaheo-cyber/mega-fight/tree/623cb10082f5b17bd74a6904b56bced763db23ba) | Réglages admin : nombre d'ombres et vitesse de Sacha, armes spéciales des autres joueurs ; ombres bien visibles |
 | [23](https://github.com/jbmaheo-cyber/mega-fight/tree/42b804d8a4ea407ac9741229b5d1c5c0917d95ac) | Sacha entouré de vraies ombres de fumée en 3D, à la place des petits démons |
