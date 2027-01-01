@@ -219,8 +219,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <div class="over" id="pass" role="dialog" aria-labelledby="pt" hidden><div><div id="ph"><canvas id="pcv" width="220" height="220"></canvas><div><h2 id="pt">Pass des ténèbres</h2><p id="pinfo"></p><div id="pbar"><i></i></div><p>Au palier 100 : l'esprit de la foudre, introuvable en boutique.</p></div></div>
  <button id="pall"></button><p id="pmsg" role="status"></p><div id="plist"></div><button id="pok">Retour</button></div></div>
 <div class="over" id="set" role="dialog" aria-labelledby="rt" hidden><div><h2 id="rt">Réglages</h2><label for="nick">Ton pseudo</label><select id="nick"></select><label for="mus">Musique de fond</label><select id="mus"></select><label for="vol">Volume de la musique : <output id="volo"></output></label><input id="vol" type="range" min="0" max="10" step="1"><button id="snd"></button><button id="giftb">Code cadeau</button>
- <p id="auto"><b>Sauvegarde automatique</b> : pièces, gemmes, niveaux et objets sont gardés tout seuls sur cet appareil.</p><button id="raz">Remise à zéro</button><p id="smsg" role="status"></p><button class="pri" id="setok">Fermer</button></div></div>
+ <p id="auto"><b>Sauvegarde automatique</b> : pièces, gemmes, niveaux et objets sont gardés tout seuls sur cet appareil.</p><button id="raz">Remise à zéro</button><p id="smsg" role="status"></p><button id="aprb">À propos</button><button class="pri" id="setok">Fermer</button></div></div>
 <div class="over" id="heros" role="dialog" aria-labelledby="ht" hidden><div><h2 id="ht">Héros</h2><div id="hbox"><section id="cards" aria-label="Choisis ton personnage"></section><section id="info"></section></div><button class="pri" id="hok">Choisir</button></div></div>
+<div class="over" id="apropos" role="dialog" aria-labelledby="aprt" hidden><div><h2 id="aprt">À propos</h2><p>Mega Fight</p><b id="aprv" class="lcode"></b><p id="aprd"></p><p id="aprm" role="status"></p><button id="aprmaj" hidden>Mettre à jour</button><button class="pri" id="aprok">Fermer</button></div></div>
 <div class="over" id="help" role="dialog" aria-labelledby="at2" hidden><div><h2 id="at2">Comment jouer</h2><p id="how"></p><p id="fstip" hidden>Pour jouer en plein écran : dans Safari, touche Partager, puis « Sur l'écran d'accueil ». Lance ensuite le jeu avec son icône.</p><button class="pri" id="helpok">Compris</button></div></div>
 <div class="over" id="code" role="dialog" aria-labelledby="ct" hidden><form><h2 id="ct">Sacha est verrouillé</h2><label for="cin">Code secret</label><input id="cin" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><p id="cerr" role="alert"></p><button class="pri">Débloquer</button><button type="button" id="cno">Annuler</button></form></div>
 <div class="over" id="admin" role="dialog" aria-labelledby="at" hidden><div><h2 id="at">Panneau admin</h2><p id="ainfo" style="margin:4px 0 0" aria-live="polite"></p>
@@ -1248,8 +1249,40 @@ Object.assign(SHOT,{voltan(){for(let i=0;i<5;i++)hiss(2600-i*260,900,.03,.3,i*.0
  astrelle(){[1047,988,784].forEach((f,i)=>{tone(f,f*.97,.34,'sine',.08,i*.07);tone(f*1.06,f*1.03,.34,'sine',.05,i*.07)})},
  robur(){for(let i=0;i<5;i++)metal(620+i*90,.1,.05,i*.03);hiss(3800,900,.14,.3)},
  noah(){tone(880,440,.4,'sine',.1);tone(932,452,.4,'sine',.07);hiss(300,1800,.26,.3,.03,'bandpass',1.2);tone(120,58,.3,'sawtooth',.11,.03)}});
-function effroi(){tone(62,30,1.3,'sawtooth',.2);tone(66,29,1.3,'sawtooth',.14);for(const f of[622,659,932,988])tone(f*1.5,f*.55,.95,'sawtooth',.03,.05);hiss(300,2600,.9,.34,0,'bandpass',2.2,.3);tone(40,24,.9,'sine',.5,.12)}
-for(const k in SUP)if(k!='mort'){const f=SUP[k];SUP[k]=()=>{f();effroi()}}
+/* voix : gorge (dents de scie) passée dans une bouche (filtres). f : hauteurs successives, bo : résonances, vib/trem : tremblements */
+function voix(f,d,v,w=0,bo=[700,1200],{type='sawtooth',vib=0,trem=0,q=6,up=.05}={}){const t=AC.currentTime+w,o=AC.createOscillator(),g=AC.createGain(),L=[o];o.type=type;f.forEach((x,i)=>i?o.frequency.exponentialRampToValueAtTime(x,t+d*i/(f.length-1)):o.frequency.setValueAtTime(x,t));
+ if(vib){const l=AC.createOscillator(),a=AC.createGain();l.frequency.value=6.3;a.gain.value=f[0]*vib;l.connect(a).connect(o.frequency);L.push(l)}let src=o;if(trem){const l=AC.createOscillator(),m=AC.createGain(),a=AC.createGain();l.type='triangle';l.frequency.setValueAtTime(trem,t);l.frequency.linearRampToValueAtTime(trem*.7,t+d);m.gain.value=.55;a.gain.value=.45;l.connect(a).connect(m.gain);o.connect(m);src=m;L.push(l)}
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+up);g.gain.setValueAtTime(v,t+Math.max(up,d*.6));g.gain.linearRampToValueAtTime(0,t+d);for(const b of bo){const k=AC.createBiquadFilter();k.type='bandpass';k.frequency.value=b;k.Q.value=q;src.connect(k).connect(g)}g.connect(dst||bus());for(const x of L){x.start(t);x.stop(t+d+.03)}}
+const glas=(f,d,v,w=0)=>{for(const[m,k,l]of[[.5,.6,1],[1,1,.85],[1.19,.7,.7],[1.5,.4,.55],[2,.5,.45],[2.74,.3,.3],[4.1,.18,.16]])tone(f*m,f*m*.998,d*l,'sine',v*k,w)},hz=(a,b)=>a+Math.random()*(b-a);
+/* Un cauchemar sonore par héros */
+Object.assign(SUP,{
+ /* la terre gronde, les os craquent, les morts gémissent */
+ voltan(){hiss(150,55,1.7,.9,0,'lowpass',1,.25);tone(52,28,1.5,'sine',.45);for(let i=0;i<16;i++)hiss(hz(1400,3200),700,.025,.55,.1+i*.07+hz(0,.04),'bandpass',5);[92,98,123].forEach((f,i)=>voix([f*.8,f*1.15,f*.7],1.5,.5,.3+i*.13,[380,760],{vib:.02,up:.35}))},
+ /* trois coups de taïko, puis le rire du démon Oni */
+ kazemi(){[0,.24,.42].forEach(w=>{tone(120,42,.42,'sine',.7,w);hiss(900,160,.1,.4,w)});[0,.17,.34,.52,.72].forEach((w,i)=>voix([190-i*14,128-i*9],.15,.95,.66+w,[620,1050,2500],{trem:38,up:.015}));metal(1250,.9,.05,.55)},
+ /* rot caverneux, bulles gluantes et mouches */
+ ressort(){[0,.16,.27,.45,.58].forEach((w,i)=>voix([150-i*12,78,112-i*9],.15,.9,w,[420,980],{trem:19,q:4,up:.02}));for(let i=0;i<30;i++){const f=hz(170,620);tone(f,f*2.6,.06,'sine',.34,.1+i*.05+hz(0,.04))}hiss(500,2100,1.2,.3,.6,'bandpass',2,.5);voix([212,246,198,236,205],1.6,.75,.3,[2100,3500],{trem:31,q:2,up:.4})},
+ /* chant des profondeurs, corne et vague */
+ poulpo(){voix([150,430,120],1.7,.5,0,[420,860],{type:'triangle',vib:.05,q:2,up:.3});tone(150,455,.8,'sine',.24);tone(455,115,.95,'sine',.24,.78);voix([49,46],1.6,.8,.1,[150,310],{q:2,up:.3});hiss(180,1500,1.7,.5,.2,'lowpass',1,.9);for(let i=0;i<9;i++)tone(hz(200,420),hz(700,1100),.05,'sine',.13,.7+i*.1)},
+ /* ailes, cris suraigus et feulement de vampire */
+ lunar(){for(let i=0;i<15;i++)hiss(620,170,.07,.6,i*.085,'lowpass',1,.02);for(let i=0;i<22;i++){const f=hz(3600,6200);tone(f,f*hz(.6,1.35),.055,'triangle',.11,hz(0,1.25))}hiss(5200,2500,.95,.42,.55,'bandpass',1.8,.3);voix([310,170],.85,.3,.6,[1500,2600],{trem:44,up:.25})},
+ /* le hurlement, puis le rayon */
+ raiko(){voix([420,960,1020,330],1.45,.85,0,[950,1500,2900],{vib:.045,q:4,up:.1});voix([445,1015,1080,310],1.45,.5,.03,[1100,2400],{vib:.06,q:4,up:.1});tone(55,52,1.5,'sawtooth',.2,.2);hiss(3800,500,1.2,.3,.25,'lowpass',1.5,.1)},
+ /* rugissement de dragon et souffle de feu */
+ kaen(){voix([74,132,104,48],1.5,1.2,0,[300,680,1300],{trem:33,q:2.5,up:.12});voix([149,260,205,97],1.35,.5,.04,[900,1700],{trem:41,q:3,up:.12});hiss(260,2400,1.3,.75,.45,'lowpass',1,.3);for(let i=0;i<10;i++)hiss(2600,900,.03,.3,.8+i*.08+hz(0,.04),'bandpass',3);tone(44,26,1.3,'sine',.45,.1)},
+ /* boîte à musique désaccordée qui ralentit, petit rire de poupée */
+ astrelle(){let w=0;[1319,1245,1319,988,1047,880,831].forEach((f,i)=>{tone(f,f*.985,.5,'sine',.2,w);tone(f*2.02,f*1.98,.26,'sine',.07,w);tone(f*1.03,f,.4,'triangle',.05,w);w+=.12+i*.035});[0,.11,.22,.34,.48].forEach((q,i)=>voix([560-i*26,455-i*22],.09,.6,1.0+q,[1150,2700],{q:4,up:.012}))},
+ /* couvercle qui grince, puis cercueils qui s'abattent */
+ robur(){voix([17,31,22,46],.85,1.5,0,[640,1380,2300],{q:7,up:.05});[.62,.8,.97,1.13,1.28,1.45].forEach((w,i)=>{tone(108-i*5,38,.26,'sine',.6,w);hiss(720,140,.16,.6,w);hiss(2300,800,.04,.35,w,'bandpass',2)});for(let i=0;i<7;i++)metal(hz(700,1300),.12,.03,1.25+i*.05)},
+ /* vent glacial qui hurle, glace qui se fend, chœur de verre */
+ yukiro(){hiss(480,1350,.9,.9,0,'bandpass',9,.35);hiss(1350,420,1,.8,.75,'bandpass',9,.1);hiss(7500,4200,1.5,.09,.1,'highpass',.8,.4);for(let i=0;i<11;i++){const f=hz(2300,5200);tone(f,f*.93,.13,'triangle',.11,.25+i*.1+hz(0,.06))}[1109,1175,1661].forEach((f,i)=>tone(f,f*.96,1.4,'sine',.06,.2+i*.1));hiss(3200,500,.14,.6,.7)},
+ /* glas de cathédrale, chœur, et le démon en dessous */
+ noah(){glas(196,2.2,.27);glas(185,1.7,.2,.72);[220,262,330,440].forEach((f,i)=>voix([f,f*1.005,f*.99],1.6,.17,.15+i*.05,[620,1050],{vib:.012,q:2,up:.4}));voix([62,41],1.1,.9,.9,[210,520],{trem:24,q:2,up:.2})},
+ /* murmures des ombres, chute dans le vide, et la faucille */
+ sacha(){for(let i=0;i<13;i++){const q=i%2;hiss(hz(1500,2300)+q*1300,hz(1900,3300),hz(.07,.13),.5,i*.085,'bandpass',5,.035)}voix([118,109],1.2,.34,0,[520,1700],{type:'sawtooth',trem:13,q:7,up:.3});tone(130,24,1.3,'sine',.6,.35);hiss(900,7200,.3,.42,1.05,'bandpass',3,.16);metal(1480,1,.075,1.22)}});
+/* Le super s'entend partout sur la carte, chez tous les joueurs : plus fort de près, toujours net de loin */
+const SUPV={voltan:1.55,kazemi:1.5,ressort:1.2,poulpo:.78,lunar:1.8,raiko:.45,kaen:1,astrelle:1,robur:1.5,yukiro:1.7,noah:1,sacha:1.75};let supN=[];
+function sonSuper(b){if(!b||!SUPV[b.k]||!live())return;bus();const now=AC.currentTime;supN=supN.filter(t=>t>now);const moi=b===G.me,dx=moi?0:(b.x-G.me.x)/T,d=moi?0:hyp(b.x-G.me.x,b.y-G.me.y)/T,g=AC.createGain();g.gain.value=SUPV[b.k]*(moi?1:Math.max(.45,.9-d*.035))/Math.sqrt(1+supN.length);supN.push(now+1.3);const p=clamp(dx/12,-.7,.7);if(p&&AC.createStereoPanner){const q=AC.createStereoPanner();q.pan.value=p;g.connect(q).connect(bus())}else g.connect(bus());dst=g;try{SUP[b.k]()}finally{dst=null}}
 function macabre(art,x,y,a,t,z){if(neuve(art,x,y,a,t,z))return true;const o=OBJ[art];if(o&&projI){const i=((Math.round(a/TAU*o[1])%o[1])+o[1])%o[1],k=((Math.floor(t*(art=='crabe'?10:6))%o[2])+o[2])%o[2],n=o[0]+i*o[2]+k,h=34*z;X.drawImage(projI,n%8*112,(n>>3)*112,112,112,x-h,y-h,h*2,h*2);return true}
  const n=ICO.indexOf(art);if(n<0||!icoI.naturalWidth)return false;const h=(art=='poele'?40:36)*z;X.save();X.translate(x,y);if(art=='cloche'||art=='ruche')X.rotate(Math.sin(t*6)*.38);if(art=='enclume')X.rotate(.12);X.drawImage(icoI,n%6*192,(n/6|0)*192,192,192,-h,-h,h*2,h*2);X.restore();return true}
 function put3o(art,x,y,a,t,z=1,col=''){if(macabre(art,x,y,a,t,z))return true;if(art=='rstar'){glow(x,y,26,'#ff2410',.7);if(blade3(X,x,y,t*1.6,.78*z))return true}if(art=='boomer')return boom3(x,y,t)
@@ -1439,7 +1472,7 @@ function chargeStep(s,dt){const g=s.go;g.t+=dt;const foes=G.T.filter(e=>e.team!=
  for(const e of foes)if(hyp(e.x-s.x,e.y-s.y)<34+e.r&&!(g.hit.get(e)>g.t)){g.hit.set(e,g.t+.5);if(!e.boss&&!immortal(e)){e.poison=4;e.pby=s.o;e.ppow=s.pow}hurt(e,1300*s.pow,s.o,dx/d*50,dy/d*50);if(G.over)return}}
 function superb(b,ax,ay,dist){
  if(isGuest())return act('s',b,ax,ay,dist);if(b.sup<1||b.dead||b.out||b.dash>0||G.intro>0||G.over)return false;
- b.sup=0;b.k0=1;b.rev=1.2;b.shield=0;b.lx=ax;b.ly=ay;b.cd=.4;const a=Math.atan2(ay,ax),p=b.pow*(1+b.cubes*.06);if(b.me||sees(G.me,b))play(SUP,b.k,b,b.me);if(G.multi&&near2(b.x,b.y))ev('a',bi(b));if(b.me||sees(G.me,b))superFx(b);
+ b.sup=0;b.k0=1;b.rev=1.2;b.shield=0;b.lx=ax;b.ly=ay;b.cd=.4;const a=Math.atan2(ay,ax),p=b.pow*(1+b.cubes*.06);sonSuper(b);ev('a',bi(b));if(b.me||sees(G.me,b))superFx(b);
  if(b.k=='voltan')for(let i=-4;i<5;i++)bullet(b,a+i*.11,600,7*T,13,340*p,{pierce:1,smash:1,kb:380,su:1,col:'#7dff7a',wave:1});
  if(b.k=='ressort')for(let i=0;i<10;i++)bullet(b,a+(i/9-.5)*.8,620+(i*7%4)*90,8.5*T,10,430*p,{pierce:1,kb:120,su:1,art:'fist',col:'#6fe02a'});
  if(b.k=='poulpo'){b.dash=.5;b.dx=ax;b.dy=ay;b.hits=new Set;b.fast=4.5}
@@ -1958,6 +1991,10 @@ $('passb').onclick=()=>{$('pmsg').textContent='';$('pass').hidden=false;pass();c
 /* ---------- Réglages et code de sauvegarde ---------- */
 let sureRaz=false;const razVue=()=>{$('raz').textContent=sureRaz?'Touche encore pour tout effacer':'Remise à zéro'};
 $('setb').onclick=()=>{sureRaz=false;razVue();$('smsg').textContent=derniere?'Incident d\'affichage rattrapé ('+derniere+')':'';$('set').hidden=false};$('setok').onclick=()=>$('set').hidden=true;
+const VERSION=38,VDATE='1er janvier 2027';let vNeuve=0;
+$('aprb').onclick=async()=>{$('aprv').textContent='Version '+VERSION;$('aprd').textContent='Publiée le '+VDATE;$('aprmaj').hidden=true;$('aprm').textContent='Vérification…';$('apropos').hidden=false;
+ try{if(!/^http/.test(location.protocol))throw 0;const q=await fetch('version.json?t='+Date.now(),{cache:'no-store'}),j=await q.json(),n=+j.version;if(!Number.isInteger(n))throw 0;vNeuve=n;const vieux=n>VERSION;$('aprm').textContent=vieux?'La version '+n+' est disponible.':'Tu as bien la dernière version.';$('aprmaj').hidden=!vieux}catch(e){$('aprm').textContent='Impossible de vérifier : pas de connexion à Internet.'}};
+$('aprok').onclick=()=>$('apropos').hidden=true;$('aprmaj').onclick=()=>{save();location.replace(location.pathname+'?v='+vNeuve)};
 $('raz').onclick=()=>{if(!sureRaz){sureRaz=true;razVue();$('smsg').textContent=`Tu vas perdre ${S.coins} pièces, ${S.gems} gemmes, tes niveaux et tes objets, pour toujours.`;return}sureRaz=false;raz();razVue();$('smsg').textContent='Tout est remis à zéro. Bonne chasse !';menu();for(const b of $('cards').children)portrait(b)};
 $('play').onclick=()=>{if(isGuest()||isHost()&&!NET.guests.length)return openNet();start()};$('again').onclick=()=>{full();if(!isGuest())start()};$('home').onclick=()=>{if(isGuest())NET.done=NET.gid;lobby()};$('leave').onclick=()=>{const n=performance.now();if(n-sureStop<3000){sureStop=-1e9;return stopGame()}sureStop=n;$('leave').textContent='Sûr ?';setTimeout(()=>{$('leave').textContent='Quitter'},3000)};$('quit').onclick=()=>{if(isGuest())return leaveNet();if(canStop())return stopGame();if(G&&!G.multi&&!G.over&&G.me.out){paused=false;$('pz').hidden=true;finish(teams().size)}else lobby()};$('pause').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);
 /* Sur iPad, « click » n'arrive pas quand un autre doigt tient déjà le joystick : ces boutons réagissent donc au toucher lui-même */
@@ -2284,7 +2321,7 @@ function applyShots(s){G.qz=s.q;
   if(k=='n'&&(d===gi||f===gi)){G.num.push({x,y,v:num0(c),t:0,col:f===gi?'#ff4f5e':'#fff'});if(Object.hasOwn(HIT,e[7]))play(HIT,e[7],{x,y},true)}
   if(k=='m'&&f===gi)G.num.push({x,y,v:str(String(c),16),t:0,col:hex(d)});
   if(k=='k'){const v=G.B[a];G.doom=!!(G.reap&&G.reap.t>.8);if(v)feed(tell(v,G.B[b]||(Object.hasOwn(BOSS,c)?{boss:true,f:BOSS[c]}:null),G.me));G.doom=false}
-  if(k=='a'&&G.B[a])superFx(G.B[a]);if(k=='f')feed(str(a,90));if(k=='g'&&a===gi)sfx.pearl();
+  if(k=='a'&&G.B[a]){const v=G.B[a];sonSuper(v);if(v===G.me||hyp(v.x-G.me.x,v.y-G.me.y)<T*12&&sees(G.me,v))superFx(v)}if(k=='f')feed(str(a,90));if(k=='g'&&a===gi)sfx.pearl();
   if(k=='s'){const bank=a=='t'?SHOT:a=='u'?SUP:BOOM;if(b!='mort'&&Object.hasOwn(bank,b))play(bank,b,{x:num0(c),y:num0(d)},f===gi||f===-2)}}}
 
 const hex=c=>/^#[0-9a-f]{6}$|^#fff$/i.test(c)?c:'#ffffff';
