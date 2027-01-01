@@ -1,0 +1,26 @@
+# Sauvegardes de Mega Fight
+
+Chaque évolution du jeu est gardée ici. Pour revenir en arrière, il suffit de demander à Claude : « remets la sauvegarde 18 ».
+
+| Sauvegarde | Contenu |
+|---|---|
+| [20](https://github.com/jbmaheo-cyber/mega-fight/tree/0e7dcd5d002d570fb7223a35ea0074c858503af1) | Mode 2D d'origine ou 3D, au choix de l'administrateur |
+| [19](https://github.com/jbmaheo-cyber/mega-fight/tree/e43eaa21855c23ec8dd6e3106927f1b063920ee3) | Sacha haute définition sur l'accueil, étoile rouge démoniaque en 3D, capuche refermée |
+| [18](https://github.com/jbmaheo-cyber/mega-fight/tree/8bf3f2d5cd61412d0f8eeefd786db8884c15311f) | Arsenal de huit armes originales à choisir au doigt, résolution automatique si le jeu rame |
+| [17](https://github.com/jbmaheo-cyber/mega-fight/tree/f1153566ab268f582d571d17309002948af80e99) | Héros et projectiles en 3D, héros de l'accueil à tourner au doigt, Mort animée, nouveaux boss et démons |
+| [16](https://github.com/jbmaheo-cyber/mega-fight/tree/78b128a233841db132bf8db5d0985004f4cf8f87) | Graphismes refaits : volumes, démarche, décor en relief, eau et herbes animées |
+| [15](https://github.com/jbmaheo-cyber/mega-fight/tree/a938b21b3d2522ef313c8cfcd7859eaf80d20b58) | Le super de Sacha envoie ses ombres dans la direction visée |
+| [14](https://github.com/jbmaheo-cyber/mega-fight/tree/742c7cc33e9e5d885d4fc58c4e1f64659bc75cb7) | Étoile rouge de Sacha, quatre nouveaux héros et codes cadeaux |
+| [13](https://github.com/jbmaheo-cyber/mega-fight/tree/6fd473b4e4f80eeca2e65698c5dac1c5a84295ac) | Ultra de Sacha disponible dès le début et aussi en ligne |
+| [12](https://github.com/jbmaheo-cyber/mega-fight/tree/365bf05ee6878419b2bf2f02612259488a33e946) | Bouton pour revenir au plein écran pendant la partie |
+| [11](https://github.com/jbmaheo-cyber/mega-fight/tree/97aed9d885806efec02a75e6d78cc48a407bd327) | Jeu en ligne de 2 à 5 joueurs avec un code de partie, Sacha 1,5 fois plus rapide |
+| [10](https://github.com/jbmaheo-cyber/mega-fight/tree/598537c1a394dd9686b3c202b957aec83b86b655) | Accueil en portrait : pièces et gemmes alignées |
+| [9](https://github.com/jbmaheo-cyber/mega-fight/tree/6385c9ac4e493b61704daecaa5326faff42abb6f) | Boutique illimitée pour le joueur Sacha |
+| [8](https://github.com/jbmaheo-cyber/mega-fight/tree/884d91f788a2b9f075bb4c752409df1bb8722226) | Sacha au maximum partout, ombres permanentes |
+| [7](https://github.com/jbmaheo-cyber/mega-fight/tree/b5cd6143210adc32d8a98404ce9e659a40f053f1) | Six nouveaux héros inspirés des mangas, musique de fond au choix avec volume |
+| [6](https://github.com/jbmaheo-cyber/mega-fight/tree/757874a7658878ac468d296572968b0746b19d49) | Sacha : ultra destruction, faucille en un coup et aucune recharge |
+| [5](https://github.com/jbmaheo-cyber/mega-fight/tree/451371ee97161605cef5d616cd69ecf8ed306770) | Rend les boutons Pause et Quitter fiables sur iPad |
+| [4](https://github.com/jbmaheo-cyber/mega-fight/tree/08c6a0ef2080dbf9149ca9f2ce2534cd80b2c09e) | Ajoute un bouton Quitter pour Sacha, qui garde les gains |
+| [3](https://github.com/jbmaheo-cyber/mega-fight/tree/bd9ab7682a8aba7f82bd58f0b2b87260971f7b34) | Passe en plein écran au premier toucher dans le navigateur |
+| [2](https://github.com/jbmaheo-cyber/mega-fight/tree/736617ce3c511dc48ebb7a86a733110c7e9c115b) | Nouvel écran d'accueil avec le héros au centre |
+| [1](https://github.com/jbmaheo-cyber/mega-fight/tree/6b04b425425a342551f988885bfd143302e1bc68) | Ajoute Mega Fight en plein écran pour iPad et iPhone |
