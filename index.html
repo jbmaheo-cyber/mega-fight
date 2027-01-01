@@ -180,8 +180,8 @@ const F={
   a:"Griffes de lune",at:"chaque coup réussi lui rend de la vie.",s:"Nuée de chauves-souris",st:"neuf chauves-souris qui traversent et ralentissent les ennemis."},
  raiko:{name:"Raiko",role:"Guerrier d'énergie",hp:4700,spd:156,range:8.5,reload:1.5,atk:'spread',n:1,arc:0,dmg:1250,bs:720,need:4300,art:'orb',col:"#ffb52e",dark:"#a3541a",
   a:"Boule d'énergie",at:"une grosse boule lumineuse, efficace de loin.",s:"Rayon géant",st:"traverse les ennemis et les murs. Son aura dorée le rend plus fort pendant 5 secondes."},
- sacha:{name:'Sacha',role:"Maître des ombres, corps à corps",hp:5700,spd:172,range:3.1,reload:1.05,atk:'melee',arc:1.9,dmg:980,need:5200,col:'#a77bff',dark:'#15161f',
-  a:"Faucille des ombres",at:"un large coup tranchant qui tue en un seul coup, sans recharge. Une arme que seul Sacha possède.",s:'Ombres',st:"trois ombres pendant 8 secondes, leur poison laisse 1 point de vie. Bouton Ultra : la Mort en personne fauche toute la carte. Sacha est immortel."}
+ sacha:{name:'Sacha',role:"Maître des ombres, tout au maximum",hp:11000,spd:180,range:10,reload:.15,atk:'melee',arc:1.9,dmg:2000,need:5200,col:'#a77bff',dark:'#15161f',
+  a:"Faucille des ombres",at:"une lame géante qui tue en un seul coup, même de très loin, sans recharge.",s:'Ombres',st:"trois ombres immortelles suivent toujours Sacha. Chaque super en appelle trois de plus, jusqu'à douze. Leur poison laisse 1 point de vie. Bouton Ultra : la Mort en personne fauche toute la carte. Sacha est immortel."}
 };
 /* ---------- Boutique : armes. Elles remplacent l'attaque normale, jamais le super. ---------- */
 const NOWP={n:0,arc:0,bs:0,rad:0,chain:0,pierce:0,slow:0,leech:0,art:''};
@@ -271,7 +271,7 @@ tidy(S);
 const KEEP=['coins','gems','xp','tro','lvl','best','own','wp','sk','skl','pets','pet','pts','cl','top','nick'];
 function exportCode(){const j=JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,S[k]])));return'CR1-'+btoa(j)+'-'+sha256('cr'+j).slice(0,6)} // le code de Sacha n'y est pas
 function readCode(t){try{const[a,b,c]=t.replace(/\s/g,'').split('-');const j=atob(b);if(a!='CR1'||sha256('cr'+j).slice(0,6)!==c)return null;return tidy(inherit(JSON.parse(j)))}catch(e){return null}}
-const lvl=k=>S.lvl[k]||1,tro=k=>S.tro[k]||0;
+const lvl=k=>k=='sacha'?9:S.lvl[k]||1,tro=k=>S.tro[k]||0;
 
 const CODE='2bfcc0168d62a0521c9b85482bf974022c085bff89e3e88b877caef40d97e701';
 /* Empreinte du code secret (SHA-256 répété) : le code lui-même n'est pas écrit dans le fichier. */
@@ -670,6 +670,8 @@ function shoot(b,ax,ay,dist){ // normal attack; ax,ay unit vector
  return true}
 function bullet(b,a,spd,range,r,dmg,o={}){G.shots.push({x:b.x+Math.cos(a)*16,y:b.y+Math.sin(a)*16-2,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,a,left:range,r,dmg,o:b,team:b.team,col:b.f.col,hit:new Set,...o})}
 function lob(b,x,y,rad,dmg,big){x=clamp(x,8,G.w-8);y=clamp(y,8,G.h-8);G.lobs.push({x0:b.x,y0:b.y,x1:x,y1:y,t:0,T:big?.85:.65,rad,dmg,o:b,big})}
+/* Ombres de Sacha : trois dès le début, trois de plus à chaque super, douze au plus. Elles ne disparaissent jamais et le suivent partout. */
+function callShades(b,a){for(let i=-1;i<2;i++)G.shades.push({x:b.x+Math.cos(a+i)*34,y:b.y+Math.sin(a+i)*34,o:b,team:b.team,left:99,keep:1,t:rnd(9),pow:b.pow*(1+b.cubes*.06)});const L=G.shades.filter(s=>s.keep&&s.o===b);if(L.length>12){const old=new Set(L.slice(0,L.length-12));G.shades=G.shades.filter(s=>!old.has(s))}}
 function superb(b,ax,ay,dist){
  if(isGuest())return act('s',b,ax,ay,dist);if(b.sup<1||b.dead||b.out||b.dash>0||G.intro>0||G.over)return false;
  b.sup=0;b.k0=1;b.rev=1.2;b.shield=0;b.lx=ax;b.ly=ay;b.cd=.4;const a=Math.atan2(ay,ax),p=b.pow*(1+b.cubes*.06);if(b.me||sees(G.me,b))play(SUP,b.k,b,b.me);
@@ -679,8 +681,7 @@ function superb(b,ax,ay,dist){
  if(b.k=='lunar')for(let i=0;i<9;i++)bullet(b,a+(i-4)*.13,430+(i*5%3)*70,7.5*T,11,360*p,{pierce:1,slow:1.3,su:1,art:'bat',col:'#8f2a4c'});
  if(b.k=='raiko'){b.gold=5;bullet(b,a,1200,14*T,24,2000*p,{pierce:1,smash:1,kb:220,su:1,art:'beam',col:'#ffd84f'})}
  if(b.k=='kazemi')for(let i=-1;i<2;i++)G.shades.push({x:b.x+Math.cos(a+i)*34,y:b.y+Math.sin(a+i)*34,o:b,team:b.team,left:7,t:rnd(9),pow:p,clone:1,cd:0,w:0,lx:ax,ly:ay,skin:b.v});
- if(b.k=='sacha')for(let i=-1;i<2;i++)G.shades.push({x:b.x+Math.cos(a+i)*34,y:b.y+Math.sin(a+i)*34,o:b,team:b.team,left:8,t:rnd(9),pow:p});
- if(G.shades.length>12)G.shades.splice(0,G.shades.length-12);
+ if(b.k=='sacha')callShades(b,a);
  return true}
 function autoAim(b,mul=1.15){let best,bd=1e9;for(const e of G.T)if(foe(e,b)&&!e.dead&&!e.out&&sees(b,e)){const d=hyp(e.x-b.x,e.y-b.y);if(d<bd){bd=d;best=e}}
  if(best&&bd<b.f.range*T*mul+60)return{x:(best.x-b.x)/bd,y:(best.y-b.y)/bd,d:bd};
@@ -729,7 +730,12 @@ function monsters(dt){
  for(const b of G.bosses)if(!b.out){bossStep(b,dt);b.x=clamp(b.x,40,G.w-40);b.y=clamp(b.y,40,G.h-40)}
  G.bosses=G.bosses.filter(b=>!b.out);G.T=G.bosses.length?G.B.concat(G.bosses):G.B;
  // ombres : immortelles, elles poursuivent les adversaires et les empoisonnent
- for(const s of G.shades){s.left-=dt;s.t+=dt;const e=nearest(s.x,s.y,(s.clone?G.T.filter(e=>!e.dead&&!e.out):alive()).filter(e=>e.team!==s.team&&!(e.shield>0)),T*13);
+ const rank=new Map;for(const s of G.shades){if(!s.keep)s.left-=dt;s.t+=dt;if(s.keep){const b=s.o,n=rank.get(b)||0;rank.set(b,n+1);
+   // un ennemi près de Sacha : elles l'attaquent ; sinon elles tournent autour de lui
+   const e=nearest(s.x,s.y,alive().filter(e=>e.team!==s.team&&!(e.shield>0)&&hyp(e.x-b.x,e.y-b.y)<T*6)),q=n*2.4+G.t*.5,R0=n<5?52:80,gx=e?e.x:b.x+Math.cos(q)*R0,gy=e?e.y:b.y+Math.sin(q)*R0*.8,dx=gx-s.x,dy=gy-s.y,d=hyp(dx,dy)||1;
+   if(hyp(b.x-s.x,b.y-s.y)>T*12){s.x=b.x;s.y=b.y;continue}const v=Math.min(d,(e?230:d>T*2?330:240)*dt);if(!e||d>16){s.x+=dx/d*v;s.y+=dy/d*v}
+   if(e&&d<32){e.poison=4;e.pby=b;e.ppow=s.pow;e.rev=Math.max(e.rev,.5)}continue}
+  const e=nearest(s.x,s.y,(s.clone?G.T.filter(e=>!e.dead&&!e.out):alive()).filter(e=>e.team!==s.team&&!(e.shield>0)),T*13);
   if(s.clone){s.cd-=dt;s.w+=((e?1:0)-s.w)*Math.min(1,dt*8);s.k=Math.max(0,(s.k||0)-dt*5);if(e){const dx=e.x-s.x,dy=e.y-s.y,d=hyp(dx,dy)||1;s.lx=dx/d;s.ly=dy/d;if(d>26){s.x+=dx/d*205*dt;s.y+=dy/d*205*dt}if(d<40&&s.cd<=0){s.cd=.75;s.k=1;hitAs='kazemi';const q=s.o.sup;hurt(e,190*s.pow,s.o,dx/d*60,dy/d*60);s.o.sup=q+(s.o.sup-q)*.4;hitAs=''}}}
   else if(e){const dx=e.x-s.x,dy=e.y-s.y,d=hyp(dx,dy)||1;if(d>16){s.x+=dx/d*138*dt;s.y+=dy/d*138*dt}if(d<32){e.poison=4;e.pby=s.o;e.ppow=s.pow;e.rev=Math.max(e.rev,.5)}}
   for(const q of G.shades)if(q!==s){const dx=s.x-q.x,dy=s.y-q.y,d=hyp(dx,dy)||1;if(d<30){s.x+=dx/d*60*dt;s.y+=dy/d*60*dt}}}
@@ -857,7 +863,7 @@ function step(dt){
  if(G.intro<=0&&!G.over)monsters(dt);petStep(G.over?0:dt);
  for(const b of G.B){if(b.out)continue;
   if(b.dead){b.dead-=dt;if(b.dead<=0){b.dead=0;Object.assign(b,{x:b.sx,y:b.sy,hp:b.max,ammo:3,shield:2.5,hurt:9,path:[],tg:null,kx:0,ky:0,dash:0,slow:0,fast:0,gold:0})}continue}
-  b.t+=dt;b.cd-=dt;b.rev-=dt;b.hurt+=dt;b.flash-=dt;b.shield-=dt;b.slow-=dt;b.fast-=dt;b.gold-=dt;b.k0=Math.max(0,b.k0-dt*5);b.ammo=Math.min(3,b.ammo+dt/b.f.reload);if(b.k=='sacha'){b.ammo=3;b.sup=1} // Sacha n'a aucun temps de recharge
+  b.t+=dt;b.cd-=dt;b.rev-=dt;b.hurt+=dt;b.flash-=dt;b.shield-=dt;b.slow-=dt;b.fast-=dt;b.gold-=dt;b.k0=Math.max(0,b.k0-dt*5);b.ammo=Math.min(3,b.ammo+dt/b.f.reload);if(b.k=='sacha'){b.ammo=3;b.sup=1;if(!G.over&&!G.shades.some(s=>s.keep&&s.o===b))callShades(b,rnd(TAU))} // Sacha n'a aucun temps de recharge
  
   if(b.hurt>3&&b.hp<b.max){b.healed+=dt;if(b.healed>.9){b.healed=0;const h=Math.min(b.max*.14,b.max-b.hp);b.hp+=h;burst(b.x,b.y,'#8fe08c',3,60)}}
   if(G.mode=='royale'&&hyp(b.x-G.w/2,b.y-G.h/2)>G.zone*T){b.haunt+=dt;if(b.haunt>.5){b.haunt=0;hurt(b,b.max*(G.zone<3?.11:.07),null);if(b.out)continue}}
@@ -1047,7 +1053,7 @@ function lobby(){view='lobby';G=null;paused=false;for(const i of['hud','pz','end
 /* ---------- Lobby ---------- */
 function menu(){if(isHost()&&view=='lobby')announce();if(isGuest())say2({j:{of:NET.host,...mine()}});$('play').textContent=isHost()&&NET.guests.length?'Lancer':'Jouer';netUI();const f=gear(S.me),L=lvl(S.me),cost=L*50,m=1+(L-1)*.06;
  $('tro').textContent=IDS.reduce((s,k)=>s+tro(k),0);$('coi').textContent=S.coins;$('gem').textContent=S.gems;$('ptier').textContent=tier();$('pbadge').textContent=ready();$('pbadge').hidden=!ready();$('passb').setAttribute('aria-label','Pass, palier '+tier()+', '+ready()+' récompenses à récupérer');$('snd').textContent=S.mute?'Son coupé (bruitages et musique)':'Son activé';
- const bar=(n,v)=>`<div class="st"><span>${n}</span><b><i style="width:${v*100}%"></i></b></div>`;
+ const bar=(n,v)=>`<div class="st"><span>${n}</span><b><i style="width:${Math.min(1,v)*100}%"></i></b></div>`;
  $('info').innerHTML=`<h2>${f.full||f.name}</h2><p>${f.role}, niveau ${L}</p>`+bar('Vie',f.hp*m/11000)+bar('Dégâts',f.dmg*f.n*m/2800||f.dmg*m/2000)+bar('Portée',f.range/10)+bar('Vitesse',f.spd/180)+
   `<dl><dt>${f.a} : </dt><dd>${f.at}</dd><dt>${f.s} (super) : </dt><dd>${f.st}</dd></dl><button id="up" ${L>=9||S.coins<cost?'disabled':''}>${L>=9?'Niveau maximum atteint':S.coins<cost?`Il faut ${cost} pièces pour améliorer`:`Améliorer pour ${cost} pièces`}</button>`;
  $('up').onclick=()=>{if(S.coins<cost||L>=9)return;S.coins-=cost;S.lvl[S.me]=L+1;save();sfx.sup();hop=1;menu()};
@@ -1224,7 +1230,7 @@ function apply(s){const m=(Array.isArray(s.m)?s.m:[]).map(v=>num0(v)),me=G.me,no
   b.hp=a[2];b.max=a[3]||1;if(b!==me||b.k0<=0&&touch){b.ta=a[4]/50;if(b!==me){b.lx=Math.cos(b.ta);b.ly=Math.sin(b.ta)}}b.shield=f&2?.3:0;b.flash=f&4?.1:0;b.poison=f&8?1:0;if(f&16&&b!==me)b.k0=1;b.rev=f&32?.3:0;b.dash=f&64?.2:0;b.slow=f&128?.2:0;b.ammo=a[6]/10;b.sup=a[7]/100;b.pearls=a[8];b.cubes=a[9];b.dead=a[10]/10;if(was&&!b.dead){b.x=b.tx;b.y=b.ty}if(b===me&&b.dead&&!was)sfx.ko()});
  G.q0=1;const ids=Object.keys(BOSS),old=G.bosses;G.bosses=un(s.o,8,12).map((a,i)=>{const k=ids[a[0]]||ids[0],p=old[i]&&old[i].k===k?old[i]:null;return{boss:true,k,f:BOSS[k],team:-9,r:30,ghost:!!a[1],x:p&&hyp(p.x-a[2],p.y-a[3])<T*3?p.x:a[2],y:p&&hyp(p.x-a[2],p.y-a[3])<T*3?p.y:a[3],tx:a[2],ty:a[3],hp:a[4],max:a[5]||1,lx:Math.cos(a[6]/50),ly:Math.sin(a[6]/50),flash:a[7]?.1:0,t:p?p.t:0}});G.T=G.B.concat(G.bosses);
  const og=G.ghosts;G.ghosts=un(s.h,3,12).map((a,i)=>({x:og[i]?og[i].x:a[0],y:og[i]?og[i].y:a[1],tx:a[0],ty:a[1],lx:Math.cos(a[2]/50),ly:Math.sin(a[2]/50),t:og[i]?og[i].t:i}));
- G.shades=un(s.d,4,12).map((a,i)=>({x:a[0],y:a[1],left:a[2]/10,clone:a[3],t:G.t+i}));
+ G.shades=un(s.d,4,40).map((a,i)=>({x:a[0],y:a[1],left:a[2]/10,clone:a[3],t:G.t+i}));
  G.warns=un(s.w,8,40).map(a=>({x:a[0],y:a[1],a:a[2]/100,len:a[3],w:a[4],r:a[5],t:a[6]/100,T:a[7]/100||1}));
  G.lobs=un(s.l,9,30).map(a=>({x0:a[0],y0:a[1],x1:a[2],y1:a[3],t:a[4]/100,T:a[5]/100||1,rad:a[6],o:{team:sw(a[7])},big:!!a[8]}));
  G.pearls=un(s.p,5,60).map(a=>({x:a[0],y:a[1],x0:a[2],y0:a[3],t:a[4]/100}));G.cubes=un(s.u,2,60).map(a=>({x:a[0],y:a[1],t:1}));
