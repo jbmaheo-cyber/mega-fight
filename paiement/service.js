@@ -3,7 +3,7 @@
    Deux secrets à créer dans Cloudflare (Settings > Variables and Secrets), jamais ici :
      CLE_STRIPE   clé Stripe limitée, « Checkout Sessions » en lecture seule (rk_test_... puis rk_live_...)
      PHRASE       une longue phrase au hasard, 20 caractères ou plus, à ne plus changer */
-const ORIGINES = ['https://jbmaheo-cyber.github.io'];
+const ORIGINES = ['https://mega-fight.jb-maheo.workers.dev', 'https://jbmaheo-cyber.github.io'];
 const PRIX = 1000, MONNAIE = 'eur'; // 10,00 €, avant réduction éventuelle
 const LET = 'ABCDEFGHJKMNPQRSTUVWXYZ', JOUEUR = new RegExp('^[' + LET + ']{5}$');
 

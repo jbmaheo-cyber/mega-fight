@@ -1,0 +1,7 @@
+# Hébergement du jeu chez Cloudflare : les fichiers de ce dossier, sans programme ni secret.
+name = "mega-fight"
+compatibility_date = "2026-06-01"
+workers_dev = true
+
+[assets]
+directory = "."
