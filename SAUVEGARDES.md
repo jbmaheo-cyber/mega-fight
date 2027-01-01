@@ -4,6 +4,7 @@ Chaque évolution du jeu est gardée ici. Pour revenir en arrière, il suffit de
 
 | Sauvegarde | Contenu |
 |---|---|
+| [22](https://github.com/jbmaheo-cyber/mega-fight/tree/8ebe61be2bbaa226cd5cca86883321500e221c99) | Tenues Classique et Éclipse de Sacha refaites en 3D, aperçus détaillés en boutique |
 | [21](https://github.com/jbmaheo-cyber/mega-fight/tree/9670e09068daf3372c002aa46d79da73c7b742a3) | Ajoute Noah, mi-ange mi-démon, et la faucille boomerang de Sacha |
 | [20](https://github.com/jbmaheo-cyber/mega-fight/tree/0e7dcd5d002d570fb7223a35ea0074c858503af1) | Mode 2D d'origine ou 3D, au choix de l'administrateur |
 | [19](https://github.com/jbmaheo-cyber/mega-fight/tree/e43eaa21855c23ec8dd6e3106927f1b063920ee3) | Sacha haute définition sur l'accueil, étoile rouge démoniaque en 3D, capuche refermée |
