@@ -1893,7 +1893,7 @@ $('pall').onclick=()=>take(Array.from({length:tier()},(_,i)=>i+1).filter(z=>S.cl
 $('passb').onclick=()=>{$('pmsg').textContent='';$('pass').hidden=false;pass();const c=$('pcv').getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,220,220);c.translate(110,112);c.scale(3.7,3.7);petArt(c,'foudre',1.1,{x:0,y:.2});$('pass').scrollTop=0;if(!ready()&&tier()>12&&tier()<PASS)$('plist').children[tier()].scrollIntoView({block:'center'})};$('pok').onclick=()=>$('pass').hidden=true;
 /* ---------- Réglages et code de sauvegarde ---------- */
 let sureLoad=false;
-$('setb').onclick=()=>{sureLoad=false;$('sload').textContent='Charger ce code';$('sin').value='';$('smsg').textContent='';$('sout').value=exportCode();$('scopy').textContent='Copier le code';$('set').hidden=false};$('setok').onclick=()=>$('set').hidden=true;
+$('setb').onclick=()=>{sureLoad=false;$('sload').textContent='Charger ce code';$('sin').value='';$('smsg').textContent=derniere?'Incident d\'affichage rattrapé ('+derniere+')':'';$('sout').value=exportCode();$('scopy').textContent='Copier le code';$('set').hidden=false};$('setok').onclick=()=>$('set').hidden=true;
 $('scopy').onclick=async()=>{try{await navigator.clipboard.writeText($('sout').value);$('scopy').textContent='Code copié'}catch(e){$('sout').focus();$('sout').select();$('scopy').textContent='Code sélectionné, copie-le'}};
 $('sin').oninput=()=>{sureLoad=false;$('sload').textContent='Charger ce code';$('smsg').textContent=''};
 $('sload').onclick=()=>{const o=readCode($('sin').value);if(!o){$('smsg').textContent="Ce code n'est pas valable.";return}
@@ -2141,10 +2141,10 @@ function turn3(dt){if(SPIN.id===null){SPIN.y+=SPIN.v*dt;SPIN.v*=Math.exp(-dt*2.6
  e.addEventListener('pointerdown',q=>{if(q.target.closest('button')||SPIN.id!==null)return;SPIN.id=q.pointerId;SPIN.x=q.clientX;SPIN.yy=q.clientY;SPIN.v=0;SPIN.at=performance.now();try{e.setPointerCapture(q.pointerId)}catch(_){}});
  e.addEventListener('pointermove',q=>{if(q.pointerId!==SPIN.id)return;const n=performance.now(),d=(q.clientX-SPIN.x)*.0105,h=Math.max(.008,(n-SPIN.at)/1000);SPIN.y+=d;SPIN.p=clamp(SPIN.p+(q.clientY-SPIN.yy)*.005,-.25,.75);SPIN.v=clamp(SPIN.v*.6+d/h*.4,-14,14);SPIN.x=q.clientX;SPIN.yy=q.clientY;SPIN.at=n;if(Math.abs(d)>.01)SPIN.used=true});
  e.addEventListener('pointerup',end);e.addEventListener('pointercancel',end)}
-function scene(dt){const HQ=S.me=='sacha'?HD3:S.me=='noah'?NH3:null;if(HQ)HQ.init();const hd=!!HQ&&HQ.state>0;LT+=dt;hop=Math.max(0,hop-dt*2.2);const t=calm?1:LT,r=$('stage').getBoundingClientRect(),hx=r.left+r.width/2,top=r.top+$('plate').offsetHeight+6,fy=r.bottom-10,s=Math.min(r.width/76,(fy-top)/78),key=[W,H,DPR,hx|0,fy|0].join();
+function scene(dt){if(W<40||H<40)return;const HQ=FAUTE[S.me]>0?null:S.me=='sacha'?HD3:S.me=='noah'?NH3:null;if(HQ)HQ.init();const hd=!!HQ&&HQ.state>0;LT+=dt;hop=Math.max(0,hop-dt*2.2);const t=calm?1:LT,r=$('stage').getBoundingClientRect(),hx=r.left+r.width/2,fy=r.bottom-10,top=Math.min(r.top+$('plate').offsetHeight+6,fy-40),s=Math.max(.2,Math.min(r.width/76,(fy-top)/78)),key=[W,H,DPR,hx|0,fy|0].join();
  if(!BG||BG.key!==key){BG=decor(hx,fy);BG.key=key}X.setTransform(1,0,0,1,0,0);X.drawImage(BG,0,0);X.setTransform(DPR,0,0,DPR,0,0);
  manoir(t,hx,fy,s);soft(X,hx+s*2,fy-s*2,s*30,s*8,'#000000',.8);X.save();X.translate(hx,fy-s*27-Math.sin(hop*Math.PI)*30);X.scale(s,s*(1+Math.sin(t*2.4)*.012));
- const a=touch?{x:.75,y:.3}:(()=>{const dx=mouse.x-hx,dy=mouse.y-(fy-s*24),d=Math.max(60,hyp(dx,dy));return{x:dx/d,y:dy/d}})();if(!SPIN.used&&!hd){X.save();X.setTransform(DPR,0,0,DPR,0,0);X.globalAlpha=.55+.35*Math.sin(t*3);text('↔ Fais-moi tourner',hx,fy+2,13,'#fff');X.restore()}turn3(dt);let hu=0;if(hd)hu=(S.me=='noah'?noahHD:sachaHD)(t,hx,fy,top,r);else ART[S.me](X,t,a,0,Math.sin(clamp(hop,0,1)*Math.PI)*.8,look(S.me),{yaw:SPIN.y,pitch:SPIN.p,ph:0,turn:0,persp:.0042,big:1});X.restore();
+ const a=touch?{x:.75,y:.3}:(()=>{const dx=mouse.x-hx,dy=mouse.y-(fy-s*24),d=Math.max(60,hyp(dx,dy));return{x:dx/d,y:dy/d}})();if(!SPIN.used&&!hd){X.save();X.setTransform(DPR,0,0,DPR,0,0);X.globalAlpha=.55+.35*Math.sin(t*3);text('↔ Fais-moi tourner',hx,fy+2,13,'#fff');X.restore()}turn3(dt);let hu=0;if(hd)hu=(S.me=='noah'?noahHD:sachaHD)(t,hx,fy,top,r);else(FAUTE[S.me]>1&&ART2D[S.me]||ART[S.me])(X,t,a,0,Math.sin(clamp(hop,0,1)*Math.PI)*.8,look(S.me),{yaw:SPIN.y,pitch:SPIN.p,ph:0,turn:0,persp:.0042,big:1});X.restore();
  if(petOf(S.me)){X.save();if(hu){X.translate(hx+hu*(r.width<330?16.5:24),fy-hu*(r.width<330?11:14)+Math.sin(t*2.2)*hu*1.5);const z=S.pet=='etoile'?.5:.42;X.scale(hu*z,hu*z)}else{X.translate(hx+s*35,fy-s*44+Math.sin(t*2.2)*s*2.5);X.scale(s*.7,s*.7)};petArt(X,S.pet,t,{x:-.6,y:.3});X.restore()}}
 addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY});
 
@@ -2154,9 +2154,15 @@ let slow=16;
 function level(v){LV=clamp(v,0,QL.length-1);Q=QL[LV][1];lagT=okT=0;slow=16;resize()}
 function tune(d,n){if(d>=200)return;slow+=(d-slow)*.08;if(slow>23){lagT+=d/1000;okT=0;if(lagT>1.1&&LV<QL.length-1){if(n-upAt<15000)upW=Math.min(180,upW*3);level(LV+1)}}else{lagT=Math.max(0,lagT-d/700);okT=slow<18.5?okT+d/1000:0;if(okT>upW&&LV>0){upAt=n;level(LV-1)}}}
 let vu0='lobby';const QV={};
-function frame(n){if(view!==vu0){QV[vu0]=LV;vu0=view;level(QV[view]||0)}if(!paused&&!document.hidden)tune(n-last,n);const dt=Math.min(.033,Math.max(.001,(n-last)/1000));last=n;
- netTick();if(view=='lobby'){scene(dt)}else{if(!paused||isGuest())step(dt);draw(dt);hud()}
- requestAnimationFrame(frame)}
+const FAUTE={};let tour=0,ratees=0,derniere='';
+function rate(e,ou){derniere=ou+' '+S.me+' : '+(e&&e.message||e);console.warn('image ratée',derniere);for(let i=0;i<30;i++)X.restore();X.globalAlpha=1;X.globalCompositeOperation='source-over';X.filter='none';BG=null;if(ou=='accueil'&&++ratees%4==0)FAUTE[S.me]=Math.min(2,(FAUTE[S.me]||0)+1)}
+function frame(n,id=tour){if(id!==tour)return;requestAnimationFrame(m=>frame(m,id));if(view!==vu0){QV[vu0]=LV;vu0=view;level(QV[view]||0)}if(!paused&&!document.hidden)tune(n-last,n);const dt=Math.min(.033,Math.max(.001,(n-last)/1000));last=n;vif=performance.now();
+ const go=(f,ou)=>{try{f();return true}catch(e){rate(e,ou)}};go(netTick,'réseau');
+ if(view=='lobby'){if(go(()=>scene(dt),'accueil'))ratees=0}else{if(!paused||isGuest())go(()=>step(dt),'partie');go(()=>draw(dt),'dessin');go(hud,'compteurs')}}
+/* veilleur : si le navigateur a cessé d'appeler la boucle (retour dans l'app, écran verrouillé), on la relance */
+let vif=performance.now();const reveil=()=>{if(document.hidden)return;resize();BG=null;tour++;last=vif=performance.now();const id=tour;requestAnimationFrame(m=>frame(m,id))};
+setInterval(()=>{if(!document.hidden&&performance.now()-vif>1500){if(W!==innerWidth||H!==innerHeight)resize();tour++;last=vif=performance.now();const id=tour;requestAnimationFrame(m=>frame(m,id))}},500);
+document.addEventListener('visibilitychange',reveil);addEventListener('pageshow',e=>{if(e.persisted)reveil()});
 /* ---------- Jeu en ligne, 2 à 5 joueurs : l'hôte calcule la partie, les invités envoient leurs commandes et affichent ce qu'ils reçoivent ---------- */
 const NET={room:null,role:'',host:'',guests:[],A:null,Z:null,rm:'',gid:0,done:0,vs:false,msg:'',acts:[],aid:0,sent:0,seen:0,lost:0,evid:0,tries:0,busy:'',code:''};
 const MAXP=5;
