@@ -4,6 +4,7 @@ Chaque évolution du jeu est gardée ici. Pour revenir en arrière, il suffit de
 
 | Sauvegarde | Contenu |
 |---|---|
+| [34](https://github.com/jbmaheo-cyber/mega-fight/tree/0ee0944c09f6b6bb65be705606d4f9f6b9a9e123) | Zéro ombre possible, musiques et pseudos d'épouvante, nouveau logo gothique |
 | [33](https://github.com/jbmaheo-cyber/mega-fight/tree/102f650f4d28ee5bc926934034f347c06887ca2c) | Corrige l'accueil qui restait figé sur l'ancien héros |
 | [32](https://github.com/jbmaheo-cyber/mega-fight/tree/1ec048c23059287612732e203f09de9a93625f6b) | Armes de la boutique sculptées, Pass des ténèbres, boutons de partie gothiques |
 | [31](https://github.com/jbmaheo-cyber/mega-fight/tree/62fe9053873bc50958fc0f122d309ce7e2a045a7) | Tous les menus en style gothique (boutique, héros, pass, modes, niveaux, réglages, en ligne, admin, pause, fin de partie) |
