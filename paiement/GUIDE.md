@@ -36,7 +36,7 @@ Donnez à Claude seulement ces deux adresses, qui ne sont pas secrètes :
 ## 5. Essayer
 1. Ouvrez https://jbmaheo-cyber.github.io/mega-fight/?essai=1 (sauvegarde à part, le vrai jeu n'est pas touché).
 2. Pass royal, Débloquer, Payer. Carte de test : `4242 4242 4242 4242`, une date future, trois chiffres au choix.
-3. Le jeu revient, affiche le code et ouvre le pass.
+3. Le jeu revient et ouvre le pass tout seul. Un code de secours reste disponible.
 
 ## 6. Plus tard, pour de vrai
 Avant : activité déclarée, conditions de vente et de remboursement, hébergement qui autorise la vente.
