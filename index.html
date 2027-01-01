@@ -1052,11 +1052,11 @@ function lobby(){view='lobby';G=null;paused=false;for(const i of['hud','pz','end
 
 /* ---------- Lobby ---------- */
 function menu(){if(isHost()&&view=='lobby')announce();if(isGuest())say2({j:{of:NET.host,...mine()}});$('play').textContent=isHost()&&NET.guests.length?'Lancer':'Jouer';netUI();const f=gear(S.me),L=lvl(S.me),cost=L*50,m=1+(L-1)*.06;
- $('tro').textContent=IDS.reduce((s,k)=>s+tro(k),0);$('coi').textContent=S.coins;$('gem').textContent=S.gems;$('ptier').textContent=tier();$('pbadge').textContent=ready();$('pbadge').hidden=!ready();$('passb').setAttribute('aria-label','Pass, palier '+tier()+', '+ready()+' récompenses à récupérer');$('snd').textContent=S.mute?'Son coupé (bruitages et musique)':'Son activé';
+ $('tro').textContent=IDS.reduce((s,k)=>s+tro(k),0);$('coi').textContent=purse('coins');$('gem').textContent=purse('gems');$('ptier').textContent=tier();$('pbadge').textContent=ready();$('pbadge').hidden=!ready();$('passb').setAttribute('aria-label','Pass, palier '+tier()+', '+ready()+' récompenses à récupérer');$('snd').textContent=S.mute?'Son coupé (bruitages et musique)':'Son activé';
  const bar=(n,v)=>`<div class="st"><span>${n}</span><b><i style="width:${Math.min(1,v)*100}%"></i></b></div>`;
  $('info').innerHTML=`<h2>${f.full||f.name}</h2><p>${f.role}, niveau ${L}</p>`+bar('Vie',f.hp*m/11000)+bar('Dégâts',f.dmg*f.n*m/2800||f.dmg*m/2000)+bar('Portée',f.range/10)+bar('Vitesse',f.spd/180)+
-  `<dl><dt>${f.a} : </dt><dd>${f.at}</dd><dt>${f.s} (super) : </dt><dd>${f.st}</dd></dl><button id="up" ${L>=9||S.coins<cost?'disabled':''}>${L>=9?'Niveau maximum atteint':S.coins<cost?`Il faut ${cost} pièces pour améliorer`:`Améliorer pour ${cost} pièces`}</button>`;
- $('up').onclick=()=>{if(S.coins<cost||L>=9)return;S.coins-=cost;S.lvl[S.me]=L+1;save();sfx.sup();hop=1;menu()};
+  `<dl><dt>${f.a} : </dt><dd>${f.at}</dd><dt>${f.s} (super) : </dt><dd>${f.st}</dd></dl><button id="up" ${L>=9||!rich()&&S.coins<cost?'disabled':''}>${L>=9?'Niveau maximum atteint':!rich()&&S.coins<cost?`Il faut ${cost} pièces pour améliorer`:rich()?'Améliorer, gratuit':`Améliorer pour ${cost} pièces`}</button>`;
+ $('up').onclick=()=>{if(!rich()&&S.coins<cost||L>=9)return;if(!rich())S.coins-=cost;S.lvl[S.me]=L+1;save();sfx.sup();hop=1;menu()};
  for(const b of $('cards').children){b.setAttribute('aria-pressed',b.dataset.k==S.me);b.querySelector('small').innerHTML=b.dataset.k=='sacha'&&!S.admin?'Code<i> secret</i>':tro(b.dataset.k)+'<i> trophées</i>'}
  $('adm').hidden=!S.admin;
  $('mode').firstChild.textContent=MODES[S.mode].name+(S.mode=='surv'?' '+SIZES[S.size].toLowerCase():'');$('mode').lastChild.textContent=MODES[S.mode].d;
@@ -1075,7 +1075,7 @@ $('cno').onclick=()=>$('code').hidden=true;
 $('code').firstChild.onsubmit=e=>{e.preventDefault();const ok=codeHash($('cin').value)===CODE;$('cin').value='';if(!ok){$('cerr').textContent="Ce n'est pas le bon code.";$('cin').focus();return}
  S.admin=true;S.me='sacha';hop=1;save();sfx.win();$('code').hidden=true;portrait($('cards').lastChild);menu()};
 let sure=false;
-function admin(){$('ainfo').textContent=S.coins+' pièces, '+S.gems+' gemmes, '+S.xp+' XP';$('agod').textContent='Invincible : '+(S.god?'oui':'non');$('agod').setAttribute('aria-pressed',S.god);$('areset').textContent=sure?'Touche encore pour tout effacer':'Remettre la progression à zéro';$('aboss').value=S.boss;save();menu()}
+function admin(){$('ainfo').textContent='Pièces et gemmes illimitées en boutique. En réserve : '+S.coins+' pièces, '+S.gems+' gemmes, '+S.xp+' XP';$('agod').textContent='Invincible : '+(S.god?'oui':'non');$('agod').setAttribute('aria-pressed',S.god);$('areset').textContent=sure?'Touche encore pour tout effacer':'Remettre la progression à zéro';$('aboss').value=S.boss;save();menu()}
 $('aboss').innerHTML='<option value="">Au hasard</option>'+Object.keys(BOSS).map(k=>`<option value="${k}">${BOSS[k].name}</option>`).join('');
 $('adm').onclick=()=>{sure=false;$('admin').hidden=false;admin()};$('aok').onclick=()=>$('admin').hidden=true;
 $('acoin').onclick=()=>{S.coins+=500;admin()};$('agem').onclick=()=>{S.gems+=50;admin()};$('axp').onclick=()=>{S.xp+=100;admin()};$('amax').onclick=()=>{for(const k of IDS){S.lvl[k]=9;for(const z in SKINS[k])S.skl[k+':'+z]=3}for(const w in WEAPONS)S.own[w]=1;for(const w in PETS)S.pets[w]=1;S.top=LEVELS+1;admin()};
@@ -1096,19 +1096,21 @@ $('mus').onchange=e=>{S.mus=e.target.value;save();music()};$('vol').oninput=e=>{
 /* ---------- Boutique ---------- */
 let tab='w',ask='';
 const coin=c=>c=='gems'?'<i class="ge" aria-label="gemmes"></i>':'<i aria-label="pièces"></i>';
+/* Le joueur qui a entré le code de Sacha achète tout sans rien dépenser */
+function rich(){return S.admin}function purse(c){return rich()?'∞':S[c]}
 function pay(key,cost,cur,go){ // premier appui : confirmer, deuxième : acheter
- if(S[cur]<cost)return;if(ask!==key){ask=key;return shop()}ask='';S[cur]-=cost;go();save();sfx.win();hop=1;shop()}
-const buyBtn=(key,cost,cur,label)=>{const ok=S[cur]>=cost;return`<button class="buy" data-buy="${key}" ${ok?'':'disabled'}>${ask===key?'Confirmer ? ':label+' '}${cost} ${coin(cur)}</button>`};
-function shop(){const k=S.me,f=F[k],L=look(k);$('sc').textContent=S.coins;$('sg').textContent=S.gems;$('t-w').setAttribute('aria-pressed',tab=='w');$('t-s').setAttribute('aria-pressed',tab=='s');$('t-p').setAttribute('aria-pressed',tab=='p');$('who').hidden=tab=='p';
+ if(!rich()&&S[cur]<cost)return;if(!rich()&&ask!==key){ask=key;return shop()}ask='';if(!rich())S[cur]-=cost;go();save();sfx.win();hop=1;shop()}
+const buyBtn=(key,cost,cur,label)=>{const ok=rich()||S[cur]>=cost;return`<button class="buy" data-buy="${key}" ${ok?'':'disabled'}>${rich()?label+', gratuit':(ask===key?'Confirmer ? ':label+' ')+cost+' '+coin(cur)}</button>`};
+function shop(){const k=S.me,f=F[k],L=look(k);$('sc').textContent=purse('coins');$('sg').textContent=purse('gems');$('t-w').setAttribute('aria-pressed',tab=='w');$('t-s').setAttribute('aria-pressed',tab=='s');$('t-p').setAttribute('aria-pressed',tab=='p');$('who').hidden=tab=='p';
  $('who').innerHTML=IDS.map(i=>`<button data-k="${i}" aria-pressed="${i==k}">${F[i].name}</button>`).join('');let html='';
  if(tab=='w'){$('snote').textContent=k=='sacha'?'Sacha garde toujours sa faucille des ombres.':'Arme de '+f.name+'. Une arme achetée sert à tous tes héros, sauf Sacha.';
   html=['',...Object.keys(WEAPONS)].map(id=>{const w=WEAPONS[id]||f,on=L.wp==id,own=!id||S.own[id];
    return`<section class="${on?'on ':''}${w.cur=='gems'?'gem':''}"><canvas width="380" height="180" data-w="${id}"></canvas><h3>${w.a}</h3><p>${w.at}</p>${own?`<button data-eq="${id}" ${on||k=='sacha'?'disabled':''}>${on?'Équipée':k=='sacha'?'Pas pour Sacha':'Équiper'}</button>`:buyBtn('w:'+id,w.cost,w.cur,'Acheter')}</section>`}).join('')}
  else if(tab=='p'){$('snote').textContent='Ton petit esprit te suit avec tous tes héros. Un seul à la fois.';
-  html=Object.keys(PETS).map(id=>{const P=PETS[id],own=S.pets[id],on=S.pet==id;return`<section class="${on?'on ':''}gem"><canvas width="380" height="220" data-p="${id}"></canvas><h3>${P.name}</h3><p>${P.d}</p>${own?`<button data-pet="${on?'':id}">${on?'Renvoyer':'Appeler'}</button>`:P.cost?buyBtn('a:'+id,P.cost,'gems','Acheter'):'<button disabled>Pass, palier 100</button>'}</section>`}).join('')}
+  html=Object.keys(PETS).map(id=>{const P=PETS[id],own=S.pets[id],on=S.pet==id;return`<section class="${on?'on ':''}gem"><canvas width="380" height="220" data-p="${id}"></canvas><h3>${P.name}</h3><p>${P.d}</p>${own?`<button data-pet="${on?'':id}">${on?'Renvoyer':'Appeler'}</button>`:P.cost||rich()?buyBtn('a:'+id,P.cost||100,'gems','Acheter'):'<button disabled>Pass, palier 100</button>'}</section>`}).join('')}
  else{$('snote').textContent='Niveau 1 : couleurs. Niveau 2 : accessoire. Niveau 3 : aura. Aucun effet sur la force.'+(S.pts?' Tu as '+S.pts+(S.pts>1?' points':' point')+" d'évolution.":'');const cur=(S.sk||{})[k]||'';
   html=['',...Object.keys(SKINS[k])].map(id=>{const z=SKINS[k][id],lv=z?S.skl[k+':'+id]||0:0,on=cur==id;
-   return`<section class="${on?'on ':''}${z&&z.cur!='coins'?'gem':''}"><canvas width="380" height="300" data-s="${id}"></canvas><h3>${z?z.name:'Classique'}</h3><p>${!z?"La tenue d'origine.":lv?'Niveau '+lv+' sur 3':'Aperçu au niveau 3'}</p>${z&&!lv?z.cur=='pass'?`<button disabled>Pass, palier ${Object.keys(PSKIN).find(t=>PSKIN[t]==k+':'+id)}</button>`:buyBtn('s:'+id,z.cost,z.cur,'Acheter'):`<button data-sk="${id}" ${on?'disabled':''}>${on?'Porté':'Porter'}</button>`}${lv&&lv<3?S.pts?`<button class="buy" data-pt="${id}">Évoluer 1 point</button>`:buyBtn('e:'+id,z.evo[lv-1],z.ecur,'Évoluer'):''}</section>`}).join('')}
+   return`<section class="${on?'on ':''}${z&&z.cur!='coins'?'gem':''}"><canvas width="380" height="300" data-s="${id}"></canvas><h3>${z?z.name:'Classique'}</h3><p>${!z?"La tenue d'origine.":lv?'Niveau '+lv+' sur 3':'Aperçu au niveau 3'}</p>${z&&!lv?z.cur=='pass'&&!rich()?`<button disabled>Pass, palier ${Object.keys(PSKIN).find(t=>PSKIN[t]==k+':'+id)}</button>`:buyBtn('s:'+id,z.cost,z.cur,'Acheter'):`<button data-sk="${id}" ${on?'disabled':''}>${on?'Porté':'Porter'}</button>`}${lv&&lv<3?S.pts?`<button class="buy" data-pt="${id}">Évoluer 1 point</button>`:buyBtn('e:'+id,z.evo[lv-1],z.ecur,'Évoluer'):''}</section>`}).join('')}
  $('slist').innerHTML=html;
  for(const c of $('slist').querySelectorAll('canvas')){const x=c.getContext('2d');if(c.dataset.p){x.translate(190,118);x.scale(4.4,4.4);petArt(x,c.dataset.p,1.1,{x:.2,y:.2})}else if(c.dataset.w!==undefined){x.translate(140,90);x.scale(4.6,4.6);const id=c.dataset.w;if(id)WART[id](x,1,0);else{x.setTransform(1,0,0,1,190,112);x.scale(1.9,1.9);ART[k](x,1,{x:1,y:.1},0,0,{...L,wp:''})}}
   else{const id=c.dataset.s,z=SKINS[k][id];x.translate(185,212);x.scale(3.2,3.2);ART[k](x,1.2,{x:.95,y:.2},0,0,{skin:z,lv:z?S.skl[k+':'+id]||3:1,wp:L.wp})}}
