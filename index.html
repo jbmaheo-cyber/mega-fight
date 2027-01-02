@@ -1304,10 +1304,16 @@ function sigTrace(s){const q=SIGT[s.art],im=q&&AT2('trainees');if(!im)return fal
 /* coup au corps à corps : souffle de la lame, sillons de sang, encre ou âmes */
 const SIGK={voltan:0,lunar:1,kaen:2,sacha:3};
 function sigCoup(p,u){const im=AT2('coups');if(!im)return false;X.save();X.translate(p.x,p.y-4);X.globalAlpha=1;if(p.k=='poulpo'){const f=Math.min(9,u*10|0),h=p.r*1.18;X.drawImage(im,f*256,0,256,256,-h,-h,h*2,h*2)}else{const o=SIGK[p.k]*12+Math.min(11,u*12|0),r=p.r*1.06;X.rotate(p.slash);X.drawImage(im,o%16*160,256+(o>>4)*256,160,256,-.02*r,-.94*r,1.175*r,1.88*r)}X.restore();return true}
-/* Sceau du maléfice : [rayon en cases, dégâts par seconde, durée en secondes]. Il suit le héros. Durée = budget / (dégâts par seconde x (rayon / 3)^1,2), budget de 2100 (un peu plus pour les héros à distance, qui doivent s'approcher) : plus le cercle est large ou violent, moins il dure. Règle fixe : plus le rayon est petit, plus les dégâts par seconde sont forts. Sacha est hors barème. */
-const ZON={kazemi:[2.3,720,4.0],raiko:[2.4,680,4.6],astrelle:[2.5,620,5.1],robur:[2.6,580,4.5],lunar:[2.7,540,4.6],ressort:[2.8,500,5.7],kaen:[3,450,4.2],voltan:[3.2,400,4.9],noah:[3.3,370,5.3],poulpo:[3.4,340,5.3],yukiro:[3.9,270,6.5],sacha:[5,1500,8]},ZP=.4; // ZP : un coup toutes les 0,4 s
+/* Sceau du maléfice : [rayon en cases, dégâts par seconde, durée en secondes]. Il suit le héros. Durée = budget / (dégâts par seconde x (rayon / 3)^1,2), budget de 2750 (un peu plus pour les héros à distance, qui doivent s'approcher) : plus le cercle est large ou violent, moins il dure. Règle fixe : plus le rayon est petit, plus les dégâts par seconde sont forts. Sacha est hors barème. */
+const ZON={kazemi:[2.3,720,5.3],raiko:[2.4,680,6.1],astrelle:[2.5,620,6.6],robur:[2.6,580,5.9],lunar:[2.7,540,6.1],ressort:[2.8,500,7.5],kaen:[3,450,5.8],voltan:[3.2,400,6.4],noah:[3.3,370,7.0],poulpo:[3.4,340,7.0],yukiro:[3.9,270,8.5],sacha:[5,1500,10]},ZP=.4; // ZP : un coup toutes les 0,4 s
 function zoneSup(b,p){const z=ZON[b.k];if(!z)return;G.zon=(G.zon||[]).filter(q=>q.b!==b);G.zon.push({b,R:z[0]*T,d:z[1]*ZP*p,D:z[2],t:0,n:0});zoneFx(b)}
 function zoneTick(dt){const L=G.zon;if(!L)return;for(let i=L.length;i--;){const z=L[i],b=z.b;z.t+=dt;if(z.t>z.D||b.dead||b.out){L.splice(i,1);continue}if(z.t<.3+z.n*ZP)continue;const q=z.R*Math.min(1,z.t/.42);z.n++;for(const e of G.T)if(foe(e,b)&&!e.dead&&!e.out){const dx=e.x-b.x,dy=e.y-b.y,m=hyp(dx,dy);if(m<q+e.r*.6){const c=b.sup,k=z.n==1?90:12;hurt(e,z.d,b,dx/(m||1)*k,dy/(m||1)*k);b.sup=c;if(z.n%2)burst(e.x,e.y-8,SIGZ[b.k],4,90);if(G.over)return}}}}
+/* Charge du maléfice. DIRM : dégâts de son attaque directe sur une cible (soin, bouclier ou gel comptés). Puissance = attaque + sceau. Dégâts à infliger pour remplir la jauge : 5000 + 1,4 fois cette puissance, doublés après chaque maléfice déjà lancé dans la partie ; et jamais en moins de 25 s + 1 s par tranche de 180 points. But : un ou deux par héros et par partie. Plus un maléfice fait mal, plus il se mérite. */
+const DIRM={voltan:1040,kazemi:2500,ressort:1750,poulpo:1300,lunar:1100,raiko:2000,kaen:2100,astrelle:1900,robur:1700,yukiro:950,noah:1750},malP=k=>DIRM[k]+ZON[k][1]*ZON[k][2],malS=k=>Math.round(25+malP(k)/180);
+for(const k in DIRM)F[k].need=Math.round(5000+malP(k)*1.4);
+function charge(b,d){if(b.k=='sacha'||b.boss)return;b.sup=Math.max(b.sup,Math.min(1,b.sup+d/(b.f.need*(b.pow||1)*2**(b.sN||0)),(G.t-(b.sT||0))/malS(b.k)))}
+/* les robots n'empilent pas les maléfices : un seul à la fois dans les parages, deux sur toute la carte */
+const malOK=b=>{const L=G.zon||[];return L.length<2&&!L.some(z=>hyp(z.b.x-b.x,z.b.y-b.y)<T*11)};
 const SIGZ={voltan:'#7dff7a',kazemi:'#7a1610',ressort:'#5c8a1e',poulpo:'#2fae6a',lunar:'#c01c3a',raiko:'#6a22b8',kaen:'#b8340a',astrelle:'#7a1650',robur:'#7a4a28',yukiro:'#3f86a8',noah:'#a01c0a',sacha:'#8a4aff'};
 function zoneFx(b){const z=ZON[b.k];if(!z)return;for(const f of G.fx)if(f.zon&&f.b===b)f.T=Math.min(f.T,f.t+.2);const R=z[0]*T,N=Math.round(clamp(R*TAU/50,10,Q?28:16)),L=[];for(let i=0;i<N;i++){const a=i*TAU/N;L.push([Math.cos(a)*R*.93,Math.sin(a)*R*.93,.36+((i*7)%5)*.035,b.k=='noah'?2+(i&1):SIGH[b.k],1])}if(Q)for(let i=0;i<N/3;i++){const a=i*TAU*3/N+.5;L.push([Math.cos(a)*R*.5,Math.sin(a)*R*.5,.16+((i*3)%4)*.05,b.k=='noah'?2+(i&1):SIGH[b.k],.8])}L.sort((p,q)=>p[1]-q[1]);G.fx.push({zon:b.k,b,D:z[2],x:b.x,y:b.y,R,L,h:32+Math.min(14,z[1]*.02),t:0,T:z[2]+.55});shake(b===G.me?8:4,b.x,b.y)}
 const ressaut=u=>1-Math.pow(1-clamp(u,0,1),3),bat=t=>{const u=t%.72;return Math.exp(-u*11)+.8*Math.exp(-Math.abs(u-.19)*16)},feuil=t=>.72+.28*Math.sin(t*31)*Math.sin(t*17.3+1);
@@ -1576,7 +1582,7 @@ function hurt(e,d,from,kx=0,ky=0){
  d*=e.arm||1;d=d>=1e8?Math.ceil(e.hp):Math.round(e.boss?Math.min(d,e.hp):d); // faucille de Sacha : un seul coup
  e.hp-=d;e.hurt=0;e.flash=.12;e.rev=Math.max(e.rev,.8);e.kx+=kx;e.ky+=ky;
  if(e.boss){e.kx=e.ky=0;if(from)e.by.set(from,(e.by.get(from)||0)+d)}
- if(from){from.dmg+=d;from.sup=Math.min(1,from.sup+d/from.f.need);if(from.me||e.me){G.num.push({x:e.x+rnd(-12,12),y:e.y-34,v:d,t:0,col:e.me?'#ff4f5e':'#fff'});play(HIT,hitAs||arm(from),e,true)}if(from.net||e.net)ev('n',R(e.x),R(e.y-34),d,bi(from),bi(e),hitAs||arm(from));}
+ if(from){from.dmg+=d;charge(from,d);if(from.me||e.me){G.num.push({x:e.x+rnd(-12,12),y:e.y-34,v:d,t:0,col:e.me?'#ff4f5e':'#fff'});play(HIT,hitAs||arm(from),e,true)}if(from.net||e.net)ev('n',R(e.x),R(e.y-34),d,bi(from),bi(e),hitAs||arm(from));}
  if(e.hp<=0)e.boss?bossDown(e,from):die(e,from)}
 function die(e,from){
  e.hp=0;burst(e.x,e.y,e.f.col,16,240);ring(e.x,e.y,46,'#fff');shake(5,e.x,e.y);
@@ -1624,7 +1630,7 @@ function chargeStep(s,dt){const g=s.go;g.t+=dt;const foes=G.T.filter(e=>e.team!=
  for(const e of foes)if(hyp(e.x-s.x,e.y-s.y)<34+e.r&&!(g.hit.get(e)>g.t)){g.hit.set(e,g.t+.5);if(!e.boss&&!immortal(e)){e.poison=4;e.pby=s.o;e.ppow=s.pow}hurt(e,1300*s.pow,s.o,dx/d*50,dy/d*50);if(G.over)return}}
 function superb(b,ax,ay,dist){
  if(isGuest())return act('s',b,ax,ay,dist);if(b.sup<1||b.dead||b.out||b.dash>0||G.intro>0||G.over)return false;
- b.sup=0;b.k0=1;b.rev=1.2;b.shield=0;b.lx=ax;b.ly=ay;b.cd=.4;const a=Math.atan2(ay,ax),p=b.pow*(1+b.cubes*.06);sonSuper(b);ev('a',bi(b));if(b.me||sees(G.me,b))superFx(b);zoneSup(b,p);
+ b.sup=0;b.sT=G.t;b.sN=(b.sN||0)+1;b.k0=1;b.rev=1.2;b.shield=0;b.lx=ax;b.ly=ay;b.cd=.4;const a=Math.atan2(ay,ax),p=b.pow*(1+b.cubes*.06);sonSuper(b);ev('a',bi(b));if(b.me||sees(G.me,b))superFx(b);zoneSup(b,p);
  if(b.k=='voltan')for(let i=-4;i<5;i++)bullet(b,a+i*.11,600,7*T,13,340*p,{pierce:1,smash:1,kb:380,su:1,col:'#7dff7a',wave:1});
  if(b.k=='ressort')for(let i=0;i<10;i++)bullet(b,a+(i/9-.5)*.8,620+(i*7%4)*90,8.5*T,10,430*p,{pierce:1,kb:120,su:1,art:'fist',col:'#6fe02a'});
  if(b.k=='poulpo'){b.dash=.5;b.dx=ax;b.dy=ay;b.hits=new Set;b.fast=4.5}
@@ -1755,7 +1761,7 @@ function bot(b,dt){
   if(f.atk=='melee'&&b.mode=='fight'&&d<T*3&&los(b.x,b.y,tg.x,tg.y,true)){mx=dx;my=dy}
   b.react-=dt;
   if(b.react<=0&&clear){const lead=f.atk=='lob'?.6:f.bs?d/f.bs:0,e=rnd(-1,1)*D.err,a=Math.atan2(dy+(tg.vy||0)*lead*.7,dx+(tg.vx||0)*lead*.7)+e,ax=Math.cos(a),ay=Math.sin(a);
-   if(b.sup>=1&&d<({voltan:5,kazemi:7,ressort:7,poulpo:5.5,lunar:5.5,raiko:11,noah:4.3,sacha:8,kaen:7.5,astrelle:7.5,robur:6.5,yukiro:4}[b.k])*T&&rnd()<.05)superb(b,ax,ay,d);
+   if(b.sup>=1&&malOK(b)&&d<({voltan:5,kazemi:7,ressort:7,poulpo:5.5,lunar:5.5,raiko:11,noah:4.3,sacha:8,kaen:7.5,astrelle:7.5,robur:6.5,yukiro:4}[b.k])*T&&rnd()<.05)superb(b,ax,ay,d);
    else if(d<rg*(f.n>1?.8:.95)&&b.cd<=0&&b.ammo>=1&&(b.ammo>=2||tg.hp<f.dmg*2||rnd()<.03)){shoot(b,ax,ay,d);b.react=rnd(.1,.35)+D.slow*.6}}}
  else if(b.box){const dx=b.box.x-b.x,dy=b.box.y-b.y,d=hyp(dx,dy);if(d<rg*.85&&b.ammo>=2)shoot(b,dx/d,dy/d,d);if(d<Math.min(rg*.6,T*3))mx=my=0}
  for(const w of G.warns)if(w.t>D.slow+.15&&inWarn(w,b.x,b.y,22)){if(w.len){const q=(b.x-w.x)*-Math.sin(w.a)+(b.y-w.y)*Math.cos(w.a)<0?-1:1;mx=-Math.sin(w.a)*q*9;my=Math.cos(w.a)*q*9}else{mx=b.x-w.x||9;my=b.y-w.y}break}
@@ -2174,7 +2180,7 @@ $('pok').onclick=()=>$('pass').hidden=true;
 /* ---------- Réglages et code de sauvegarde ---------- */
 let razPas=0;const razVue=()=>{const d='Les pièces, les gemmes, les points et les armes liés aux achats (pass royal) seront perdus aussi, sans remboursement.',l=razPas;$('razt').textContent=l==1?`Confirmation 1 sur 2. Tu vas perdre ${S.coins} pièces, ${S.gems} gemmes, tes niveaux et tous tes objets. `+d:l==2?'Confirmation 2 sur 2, dernière chance. Toute la partie sera effacée pour toujours. '+d:'Seulement en cas de blocage du jeu : toute la partie sera perdue.';$('raz').textContent=l==1?'Continuer':l==2?'Oui, tout effacer pour toujours':'Remise à zéro';$('razn').hidden=!l;$('razz').className=l?'sur':''};
 $('setb').onclick=()=>{$('smsg').textContent=derniere?'Incident d\'affichage rattrapé ('+derniere+')':'';$('set').hidden=false};$('setok').onclick=()=>$('set').hidden=true;
-const VERSION=62,VDATE='2 janvier 2027';let vNeuve=0;
+const VERSION=63,VDATE='2 janvier 2027';let vNeuve=0;
 $('razn').onclick=()=>{razPas=0;razVue()};$('aprb').onclick=async()=>{razPas=0;razVue();$('aprv').textContent='Version '+VERSION;$('aprd').textContent='Publiée le '+VDATE;$('aprmaj').hidden=true;$('aprm').textContent='Vérification…';$('apropos').hidden=false;
  try{if(!/^http/.test(location.protocol))throw 0;const q=await fetch('version.json?t='+Date.now(),{cache:'no-store'}),j=await q.json(),n=+j.version;if(!Number.isInteger(n))throw 0;vNeuve=n;const vieux=n>VERSION;$('aprm').textContent=vieux?'La version '+n+' est disponible.':'Tu as bien la dernière version.';$('aprmaj').hidden=!vieux}catch(e){$('aprm').textContent='Impossible de vérifier : pas de connexion à Internet.'}};
 $('aprok').onclick=()=>$('apropos').hidden=true;$('aprmaj').onclick=()=>{save();location.replace(location.pathname+'?v='+vNeuve)};
@@ -3035,7 +3041,7 @@ D('i-',{
  noah:touche(1,1,.9,(a,o)=>{for(const m of[1,1.19,1.5,2.74])o.lame(a,0,.8,.18,{f:165*m,f1:163*m,n:2,ac:.06,up:.002,dn:2.6});o.gorge(a,.01,.55,[130,84,40],1.1,{rug:29,rp:.8,sub:1,dist:8,B:[[420,320],[950,760],[2100,1800]]});o.gorge(a,.05,.5,[466,520,380],.25,{rug:60,rp:.7,air:.6})}),
  sacha:touche(.95,1,.8,(a,o)=>{o.lame(a,0,.45,.8,{f:3100,f1:1200,n:12,ac:.7});o.os(a,.01,1.1,{n:12,f:1000,et:.12});o.masse(a,.02,36,.6,1.4,5);o.murmure(a,.1,.6,.6)})});
 /* Supers : le cauchemar d'avant, plus le bruit du sceau qui s'ouvre au sol, calé sur son animation (voir SCEAU) */
-{const DS={kazemi:4.0,raiko:4.6,astrelle:5.1,robur:4.5,lunar:4.6,ressort:5.7,kaen:4.2,voltan:4.9,noah:5.3,poulpo:5.3,yukiro:6.5,sacha:8};const Z={
+{const DS={kazemi:5.3,raiko:6.1,astrelle:6.6,robur:5.9,lunar:6.1,ressort:7.5,kaen:5.8,voltan:6.4,noah:7.0,poulpo:7.0,yukiro:8.5,sacha:10};const Z={
  ressort(a,o,D){o.masse(a,0,40,.7,1,4);for(let i=0;i<D/.17-1;i++){const w=.1+i*.17;o.chair(a,w,.13,1.2,{f:[90,480],gv:30,bul:6});o.gorge(a,w,.1,[120+i%3*30,62],.5,{rug:20,sub:.9,dist:6,B:[[380,260],[800,560]],up:.01})}o.souffle(a,.2,D,[500,1500,600,1300,500],1,.5,{up:.5,dn:.4,gr:.7,gv:30});for(let w=1.4;w<D-.8;w+=2)o.gorge(a,w,.8,[92,140,58],.6,{rug:26,rp:.85,sub:.8,dist:7,B:[[520,300],[940,620]],up:.1})},
  raiko(a,o,D){for(let c=0;c<D;c+=1.9)for(const q of[0,.14,.3,.52,.8,1.12,1.5]){const w=c+q;if(w>D)break;for(let i=0;i<7;i++)o.souffle(a,w+i*.014+o.ent(0,.01),.028,[8500,1800],1,1.5);o.masse(a,w,50,.3,1,4);o.souffle(a,w+.03,.35,[1800,160],.8,.6,{gr:.8,gv:60})}},
  noah(a,o,D){for(let c=0;c<D-.6;c+=2){for(const f of[147,175,220,294])o.gorge(a,c,1.35,[f,f*1.01],.3,{B:[[620,640],[1060,1100],[2600,2700]],rug:6,rp:.3,air:.4,sub:0,dist:2,up:1.1,dn:.05});for(const[m,k]of[[.5,.7],[1,1],[1.19,.9],[1.5,.5],[2.74,.3]])o.lame(a,c+1.25,1.7,.4*k,{f:110*m,f1:109*m,n:2,ac:.06,up:.002,dn:2});o.masse(a,c+1.25,34,1,1.3,5)}},
