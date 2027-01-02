@@ -1,5 +1,26 @@
-# Cloudflare déploie ce service tout seul à chaque changement de ce dossier. Aucun secret ici.
+# Service de paiement, relié à GitHub : Cloudflare le déploie tout seul à chaque changement. Aucun secret ici.
 name = "mega-fight-pass"
 main = "service.js"
 compatibility_date = "2026-06-01"
 workers_dev = true
+# garde les réglages créés dans le tableau de bord
+keep_vars = true
+
+# registre des achats
+[[durable_objects.bindings]]
+name = "REGISTRE"
+class_name = "Registre"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Registre"]
+
+# recoupe le registre avec Stripe, toutes les heures
+[triggers]
+crons = ["17 * * * *"]
+
+# frein par appareil : au plus 40 demandes par minute
+[[ratelimits]]
+name = "FREIN"
+namespace_id = "7811"
+simple = { limit = 40, period = 60 }
