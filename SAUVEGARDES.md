@@ -4,6 +4,7 @@ Chaque évolution du jeu est gardée ici. Pour revenir en arrière, il suffit de
 
 | Sauvegarde | Contenu |
 |---|---|
+| [88](https://github.com/jbmaheo-cyber/mega-fight/tree/1229688ec1475dece39cffa2ece75c4a34ce7025) | v88 : Session spéciale maléfique (samedi 21 h - 23 h, 16 ans et plus), date de naissance, apparitions et vrais cris |
 | [87](https://github.com/jbmaheo-cyber/mega-fight/tree/09d7e76efc49f2ec46a12b3f2f2d65dd74dfee14) | Cadenas sur les heros et skins, brouillard mortel, cadre de la mini-carte, mise a jour proposee |
 | [86](https://github.com/jbmaheo-cyber/mega-fight/tree/223006d9ca3a71b7617b913a04cc0ab83614c1ff) | Diamants bleus, et levée des momies pour Cendrak |
 | [85](https://github.com/jbmaheo-cyber/mega-fight/tree/a76cbcb94774d788ad8dbdaa4add8a6241220986) | Cendrak devient une momie ninja |
