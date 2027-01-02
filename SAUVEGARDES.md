@@ -4,6 +4,7 @@ Chaque évolution du jeu est gardée ici. Pour revenir en arrière, il suffit de
 
 | Sauvegarde | Contenu |
 |---|---|
+| [83](https://github.com/jbmaheo-cyber/mega-fight/tree/d623159827fc1e4a5fc52806debc6609c2f2de04) | Classement public et pseudos uniques réservés sur le serveur |
 | [82](https://github.com/jbmaheo-cyber/mega-fight/tree/2b9a35af2fd387dd625ebdc41cd6ed44a7e8981f) | Pass royal par saison (un coffre et un skin exclusif par saison) ; registre des achats dans le service de paiement |
 | [81](https://github.com/jbmaheo-cyber/mega-fight/tree/3e88db65f3c83fb7454bee8f1d074af80237a316) | Maléfices moins chargés : quelques panaches, à la couleur du sceau |
 | [80](https://github.com/jbmaheo-cyber/mega-fight/tree/42af3ae54559cea990ef5cb58eb8771cf62aaa55) | Pass royal : un seul skin exclusif (Éclipse rouge) et 500 gemmes ; cadenas de Sacha en vieux cuivre |
