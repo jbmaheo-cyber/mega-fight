@@ -300,7 +300,7 @@ const F={
  noah:{name:"Néfaël",role:"Mi-ange mi-démon",hp:5000,spd:162,range:8,reload:1.45,atk:'spread',n:2,arc:.15,dmg:720,bs:760,need:4100,art:'lueur',art2:'braise',col:"#8fdcff",dark:"#5a1a1e",
   a:"Âme et démon",at:"une âme perdue et un crâne de démon, lancés ensemble.",s:"Jugement dernier",st:"une couronne d'âmes et de démons part tout autour de lui et traverse les ennemis, et sa moitié ange lui rend de la vie."},
  sacha:{name:'Sacha',role:"Maître des ombres, tout au maximum",hp:11000,spd:270,range:10,reload:.15,atk:'melee',arc:1.9,dmg:2000,need:5200,col:'#a77bff',dark:'#15161f',
-  a:"Faucille des ombres",at:"une lame géante qui tue en un seul coup, même de très loin, sans recharge. Dans son arsenal : la faucille boomerang, rien que pour lui.",s:'Ombres',st:"trois ombres immortelles suivent toujours Sacha. Vise avec le maléfice : elles foncent attaquer dans cette direction, puis reviennent. Chaque maléfice en appelle trois de plus, jusqu'à douze, sauf si l'administrateur a fixé leur nombre. Leur poison laisse 1 point de vie. Bouton Ultra : il bondit au-dessus de la carte et tout se brise à sa chute. Sacha est immortel."}
+  a:"Faucille des ombres",at:"une lame géante qui tue en un seul coup, même de très loin, sans recharge. Dans son arsenal : la faucille boomerang, rien que pour lui.",s:'Ombres',st:"trois ombres immortelles suivent toujours Sacha. Glisse le bouton Maléfice : elles foncent dans cette direction et empoisonnent ceux qu'elles touchent, qui virent au vert et perdent peu à peu une grande partie de leur vie. Chaque maléfice en appelle trois de plus, jusqu'à douze, sauf si l'administrateur a fixé leur nombre. Leur poison laisse 1 point de vie. Bouton Ultra : il bondit au-dessus de la carte et tout se brise à sa chute. Sacha est immortel."}
 };
 /* ---------- Boutique : armes. Elles remplacent l'attaque normale, jamais le super. ---------- */
 const NOWP={n:0,arc:0,bs:0,rad:0,chain:0,pierce:0,slow:0,leech:0,art:'',art2:''};
@@ -1596,7 +1596,7 @@ function hurt(e,d,from,kx=0,ky=0){
 function die(e,from){
  e.hp=0;burst(e.x,e.y,e.f.col,16,240);ring(e.x,e.y,46,'#fff');shake(5,e.x,e.y);
  if(from&&from!==e){from.kos++;if(from.me||e.me)sfx.ko()}
- feed(tell(e,from,G.me));if(G.multi)ev('k',bi(e),from?bi(from):-1,from&&from.boss?from.k:'');e.poison=0;
+ feed(tell(e,from,G.me));if(G.multi)ev('k',bi(e),from?bi(from):-1,from&&from.boss?from.k:'');e.poison=e.venin=0;
  for(let i=0;i<Math.min(8,e.pearls);i++)if(!(G.mode=='royale'&&e.human))drop(e.x,e.y);e.pearls=0;
  if(G.mode=='death'){e.dead=DEATH.back+G.wave*1.5;if(G.B.every(b=>b.dead))finish('over');return}
  if(G.solo){e.out=true;for(let i=0;i<Math.min(6,1+e.cubes);i++){const a=rnd(TAU);const p={x:e.x+Math.cos(a)*24,y:e.y+Math.sin(a)*24,t:0};push(p,12);G.cubes.push(p)}
@@ -1636,10 +1636,11 @@ const OMB=20,ombOk=v=>clamp(Math.floor(+v||0),-1,OMB);
 function callShades(b,a){if(b.om<0)return;const mine=()=>G.shades.filter(s=>s.keep&&s.o===b),max=b.om||12,n=b.om?Math.max(0,b.om-mine().length):3;for(let i=0;i<n;i++){const q=a+(n==3?i-1:i*TAU/n);G.shades.push({x:b.x+Math.cos(q)*34,y:b.y+Math.sin(q)*34,o:b,team:b.team,left:99,keep:1,t:rnd(9),pow:b.pow*(1+b.cubes*.06)})}const L=mine();if(L.length>max){const old=new Set(L.slice(0,L.length-max));G.shades=G.shades.filter(s=>!old.has(s))}}
 /* Le super envoie toutes les ombres, de front, dans la direction visée. Elles frappent ce qu'elles croisent, chassent un instant sur place, puis reviennent. */
 function chargeShades(b,a){const L=G.shades.filter(s=>s.keep&&s.o===b),n=L.length;L.forEach((s,i)=>{const row=i%6,w=(row-(Math.min(6,n)-1)/2)*30,q=T*9-(i/6|0)*34;s.go={x:clamp(b.x+Math.cos(a)*q-Math.sin(a)*w,10,G.w-10),y:clamp(b.y+Math.sin(a)*q+Math.cos(a)*w,10,G.h-10),t:0,hunt:1.6,hit:new Map}})}
+const VENIN=6;
 function chargeStep(s,dt){const g=s.go;g.t+=dt;const foes=G.T.filter(e=>e.team!==s.team&&!e.dead&&!e.out&&!(e.shield>0));let tx=g.x,ty=g.y,v=640;
  if(g.there){g.hunt-=dt;if(g.hunt<=0){s.go=null;return}const e=nearest(s.x,s.y,foes,T*4);v=360;if(e){tx=e.x;ty=e.y}}
  const dx=tx-s.x,dy=ty-s.y,d=hyp(dx,dy)||1,m=Math.min(d,v*dt);s.x+=dx/d*m;s.y+=dy/d*m;if(!g.there&&(d<12||g.t>1.5))g.there=true;
- for(const e of foes)if(hyp(e.x-s.x,e.y-s.y)<34+e.r&&!(g.hit.get(e)>g.t)){g.hit.set(e,g.t+.5);if(!e.boss&&!immortal(e)){e.poison=4;e.pby=s.o;e.ppow=s.pow}hurt(e,1300*s.pow,s.o,dx/d*50,dy/d*50);if(G.over)return}}
+ for(const e of foes)if(hyp(e.x-s.x,e.y-s.y)<34+e.r&&!(g.hit.get(e)>g.t)){g.hit.set(e,g.t+.5);if(e.boss||immortal(e)){hurt(e,1300*s.pow,s.o,dx/d*50,dy/d*50);if(G.over)return;continue}if(!(e.venin>5)){burst(e.x,e.y-12,'#9be34a',12,150);if(s.o.me||e.me)play(HIT,arm(s.o),e,true)}e.venin=e.poison=VENIN;e.pby=s.o;e.ppow=s.pow;e.rev=Math.max(e.rev,.8);e.kx+=dx/d*50;e.ky+=dy/d*50}}
 /* glisser Maléfice avec Sacha : ses ombres foncent par là, sans ouvrir le sceau */
 function envoieOmbres(b,ax,ay){if(G.t<(b.envT||0))return false;b.envT=G.t+.45;b.k0=1;b.lx=ax;b.ly=ay;const a=Math.atan2(ay,ax);if(!G.shades.some(s=>s.keep&&s.o===b))callShades(b,a);chargeShades(b,a);play(SUP,'ombres',b,b.me);ring(b.x,b.y,T*.9,'#5a1e9a');return true}
 function superb(b,ax,ay,dist){
@@ -1715,7 +1716,7 @@ function monsters(dt){
   else if(e){const dx=e.x-s.x,dy=e.y-s.y,d=hyp(dx,dy)||1;if(d>16){s.x+=dx/d*138*dt;s.y+=dy/d*138*dt}if(d<32){e.poison=4;e.pby=s.o;e.ppow=s.pow;e.rev=Math.max(e.rev,.5)}}
   for(const q of G.shades)if(q!==s&&!s.go){const dx=s.x-q.x,dy=s.y-q.y,d=hyp(dx,dy)||1;if(d<30){s.x+=dx/d*60*dt;s.y+=dy/d*60*dt}}}
  G.shades=G.shades.filter(s=>s.left>0);
- for(const e of alive())if(e.poison>0){e.poison-=dt;e.ptick+=dt;e.hurt=0;if(e.ptick>.5){e.ptick=0;const d=Math.min(Math.round(125*e.ppow),Math.floor(e.hp-1));if(d>0){e.hp-=d;e.pby.dmg+=d;burst(e.x,e.y-10,'#9be34a',3,60);if(e.me||e.pby.me)G.num.push({x:e.x+rnd(-10,10),y:e.y-34,v:d,t:0,col:'#b6f25c'})}}}
+ for(const e of alive())if(e.poison>0){e.poison-=dt;e.venin=(e.venin||0)-dt;e.ptick+=dt;e.hurt=0;if(e.ptick>.5){e.ptick=0;const d=Math.min(Math.round(e.venin>0?Math.max(125*e.ppow,e.max*.055):125*e.ppow),Math.floor(e.hp-1));if(d>0){if(e.net)num2(e,e.x,e.y-34,d,'#b6f25c');if(e.pby.net)num2(e.pby,e.x,e.y-34,d,'#b6f25c');e.hp-=d;e.pby.dmg+=d;burst(e.x,e.y-10,'#9be34a',3,60);if(e.me||e.pby.me)G.num.push({x:e.x+rnd(-10,10),y:e.y-34,v:d,t:0,col:'#b6f25c'})}}}
  // esprits : invincibles, traversent tout, de plus en plus nombreux et rapides
  if(G.mode!='surv')return;const el=SURV.time-G.left-SURV.ghosts;if(el<0)return;
  const L=alive(),want=Math.min(9,3+Math.floor(el/15)),v=72+clamp(el/(SURV.time-SURV.ghosts),0,1)*62;
@@ -2063,14 +2064,17 @@ function aimGuide(){const b=G.me;if(b.dead||b.out||G.over)return;let q=null,sup=
  X.restore()}
 /* l'esprit flotte : l'eau ondule sous lui */
 function onde(b){X.save();X.strokeStyle='#b9a4ff';X.lineWidth=2;for(let i=0;i<2;i++){const u=calm?.3+.4*i:(G.t*.7+i*.5)%1;X.globalAlpha=.5*(1-u);X.beginPath();X.ellipse(b.x,b.y+13,16+34*u,7+15*u,0,0,TAU);X.stroke()}X.restore()}
+/* empoisonné : le héros entier vire au vert, pas le décor derrière lui */
+let VERT=null;function verdit(b){const k=X.getTransform().a,n=Math.ceil(clamp(170*k,60,900));VERT||=document.createElement('canvas').getContext('2d');const c=VERT;if(c.canvas.width<n)c.canvas.width=c.canvas.height=n;c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,c.canvas.width,c.canvas.height);c.save();c.scale(n/170,n/170);c.translate(85,110);ART[b.k](c,b.t,{x:b.lx,y:b.ly},b.walk,b.k0,inHand(b));c.restore();
+ c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.globalAlpha=calm?.46:.46+.08*Math.sin(b.t*7);const g=c.createLinearGradient(0,0,0,n);g.addColorStop(0,'#7cc81e');g.addColorStop(1,'#1f6e06');c.fillStyle=g;c.fillRect(0,0,n,n);X.drawImage(c.canvas,0,0,n,n,-85,-110,170,170)}
 function guy(b){if(b.k=='sacha'){murk(b);if(cell(b.x,b.y)=='~')onde(b)}const co=b.me?'#fff36b':b.team===G.me.team?'#2f8cff':'#ff4f5e';
  X.drawImage(blobS,b.x-19,b.y+6,66,27);X.drawImage(blobS,b.x-20,b.y+10,40,15);X.globalAlpha=.3;X.lineWidth=7;X.strokeStyle=co;X.beginPath();X.ellipse(b.x,b.y+16,23,10,0,0,TAU);X.stroke();X.globalAlpha=1;X.lineWidth=2.4;X.stroke();
  {const dx=b.x-(b.gx??b.x),dy=b.y-(b.gy??b.y),d=hyp(dx,dy),o=b.ph||0;b.gx=b.x;b.gy=b.y;if(d>.2&&d<40){b.ph=o+Math.min(.34,d*.088);const q=dx*(b.lx<0?-1:1);b.gd=b.gd===undefined?1:q<-.25*d?-1:q>.1*d||Math.abs(dx)<.1*d?1:b.gd;
   if(Q&&Math.floor(o/Math.PI)!=Math.floor(b.ph/Math.PI)&&G.fx.length<140&&cell(b.x,b.y)!='b')for(let i=0;i<2;i++)G.fx.push({x:b.x-dx/d*8+rnd(-4,4),y:b.y+19+rnd(-2,2),vx:-dx/d*26+rnd(-10,10),vy:-dy/d*14-rnd(4,16),r:rnd(5,9),t:0,T:rnd(.35,.6),soft:1,col:'#f6dcb4'})}GAIT={ph:b.ph||0,d:b.gd||1}}
  X.save();X.translate(b.x,b.y-6);const bob=Math.sin(b.t*13)*.05*b.walk;X.scale(1.1,1.1*(1-bob*.12));
  if(b.team===G.me.team)if(cell(b.x,b.y)=='b')X.globalAlpha=.8;
- if(b.gold>0){aura(X,b.t,'#b56bff');X.save();X.globalAlpha*=.42+Math.sin(b.t*14)*.08;ell(X,0,-10,27,46,'#7a2bd0');ell(X,0,-10,21,39,'#c98aff');X.restore()}CELL3=b.c3;ART[b.k](X,b.t,{x:b.lx,y:b.ly},b.walk,b.k0,inHand(b));CELL3=null;GAIT=null;X.restore();
- if(b.poison>0){X.globalAlpha=.32;ell(X,b.x,b.y-14,20,36,'#8fe02e');X.globalAlpha=1;for(let i=0;i<3;i++)ell(X,b.x-12+i*12,b.y-24-(b.t*30+i*9)%18,3,3,'#8fe02e')}
+ if(b.gold>0){aura(X,b.t,'#b56bff');X.save();X.globalAlpha*=.42+Math.sin(b.t*14)*.08;ell(X,0,-10,27,46,'#7a2bd0');ell(X,0,-10,21,39,'#c98aff');X.restore()}CELL3=b.c3;if(b.poison>0&&b.k!='sacha')verdit(b);else ART[b.k](X,b.t,{x:b.lx,y:b.ly},b.walk,b.k0,inHand(b));CELL3=null;GAIT=null;X.restore();
+ if(b.poison>0){glow(b.x,b.y-12,46,'#5fb414',.2);for(let i=0;i<3;i++)ell(X,b.x-12+i*12,b.y-24-(b.t*30+i*9)%18,3,3,'#8fe02e')}
  if(b.flash>0&&!b.c3){X.globalAlpha=.5;ell(X,b.x,b.y-14,20,36,'#fff');X.globalAlpha=1}
  if(b.shield>0){X.globalAlpha=Math.min(1,b.shield*2);X.drawImage(bubS,b.x-37,b.y-61,74,96);X.globalAlpha=1}}
 function tag(b){const y=b.y-76,w=58,ally=b.team===G.me.team;
@@ -2233,7 +2237,7 @@ $('pok').onclick=()=>$('pass').hidden=true;
 /* ---------- Réglages et code de sauvegarde ---------- */
 let razPas=0;const razVue=()=>{const d='Les pièces, les gemmes, les points et les armes liés aux achats (pass royal) seront perdus aussi, sans remboursement. Le pass royal sera refermé.',l=razPas;$('razt').textContent=l==1?`Confirmation 1 sur 2. Tu vas perdre ${S.coins} pièces, ${S.gems} gemmes, tes niveaux et tous tes objets. `+d:l==2?'Confirmation 2 sur 2, dernière chance. Toute la partie sera effacée pour toujours. '+d:'Seulement en cas de blocage du jeu : toute la partie sera perdue.';$('raz').textContent=l==1?'Continuer':l==2?'Oui, tout effacer pour toujours':'Remise à zéro';$('razn').hidden=!l;$('razz').className=l?'sur':''};
 $('setb').onclick=()=>{$('smsg').textContent=derniere?'Incident d\'affichage rattrapé ('+derniere+')':'';$('set').hidden=false};$('setok').onclick=()=>$('set').hidden=true;
-const VERSION=68,VDATE='2 janvier 2027';let vNeuve=0;
+const VERSION=69,VDATE='2 janvier 2027';let vNeuve=0;
 $('razn').onclick=()=>{razPas=0;razVue()};$('aprb').onclick=async()=>{razPas=0;razVue();$('aprv').textContent='Version '+VERSION;$('aprd').textContent='Publiée le '+VDATE;$('aprmaj').hidden=true;$('aprm').textContent='Vérification…';$('apropos').hidden=false;
  try{if(!/^http/.test(location.protocol))throw 0;const q=await fetch('version.json?t='+Date.now(),{cache:'no-store'}),j=await q.json(),n=+j.version;if(!Number.isInteger(n))throw 0;vNeuve=n;const vieux=n>VERSION;$('aprm').textContent=vieux?'La version '+n+' est disponible.':'Tu as bien la dernière version.';$('aprmaj').hidden=!vieux}catch(e){$('aprm').textContent='Impossible de vérifier : pas de connexion à Internet.'}};
 $('aprok').onclick=()=>$('apropos').hidden=true;$('aprmaj').onclick=()=>{save();location.replace(location.pathname+'?v='+vNeuve)};
