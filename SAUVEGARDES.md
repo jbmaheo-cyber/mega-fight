@@ -4,6 +4,7 @@ Chaque évolution du jeu est gardée ici. Pour revenir en arrière, il suffit de
 
 | Sauvegarde | Contenu |
 |---|---|
+| [77](https://github.com/jbmaheo-cyber/mega-fight/tree/d78b1158fd5b217039c7e1b2ea50e5b17a52d555) | Sept musiques d'orchestre en boucle continue, mains, serpents et noyés dans les bassins |
 | [76](https://github.com/jbmaheo-cyber/mega-fight/tree/20266715e5c11aa7c5afb0fdd85bf465c7f4e6bc) | Noms des héros plus effrayants, Sacha devient Sachar |
 | [75](https://github.com/jbmaheo-cyber/mega-fight/tree/f6d5132ef31a163df33b35b6e3d6646947dcbfc2) | Le coffre du jour passe à droite, sous En ligne ou sous Admin, au-dessus de Jouer |
 | [74](https://github.com/jbmaheo-cyber/mega-fight/tree/adf0beab91c421a6b835797b8b88147f9683aa4a) | Coffre maléfique du jour, et Sacha plane au-dessus du sol |
