@@ -4,6 +4,7 @@ Chaque évolution du jeu est gardée ici. Pour revenir en arrière, il suffit de
 
 | Sauvegarde | Contenu |
 |---|---|
+| [74](https://github.com/jbmaheo-cyber/mega-fight/tree/adf0beab91c421a6b835797b8b88147f9683aa4a) | Coffre maléfique du jour, et Sacha plane au-dessus du sol |
 | [73](https://github.com/jbmaheo-cyber/mega-fight/tree/19cf5d3854d5e0131f9f987243aadfb5430da816) | Héros sur 11 niveaux, bien plus chers ; le niveau 11 demande le pass royal |
 | [72](https://github.com/jbmaheo-cyber/mega-fight/tree/6661770bc2c241c6933844274d30649fd512222d) | Pièces et gemmes plus rares, niveau 9 et objets les plus stylés avec le pass royal |
 | [71](https://github.com/jbmaheo-cyber/mega-fight/tree/bbebc22961f21db22449c905d6f8c84f31676465) | Armes de la boutique refaites : plus effrayantes, plus fortes que les armes spéciales, animées |
