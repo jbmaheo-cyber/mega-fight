@@ -2129,7 +2129,7 @@ $('pok').onclick=()=>$('pass').hidden=true;
 /* ---------- Réglages et code de sauvegarde ---------- */
 let razPas=0;const razVue=()=>{const d='Les pièces, les gemmes, les points et les armes liés aux achats (pass royal) seront perdus aussi, sans remboursement.',l=razPas;$('razt').textContent=l==1?`Confirmation 1 sur 2. Tu vas perdre ${S.coins} pièces, ${S.gems} gemmes, tes niveaux et tous tes objets. `+d:l==2?'Confirmation 2 sur 2, dernière chance. Toute la partie sera effacée pour toujours. '+d:'Seulement en cas de blocage du jeu : toute la partie sera perdue.';$('raz').textContent=l==1?'Continuer':l==2?'Oui, tout effacer pour toujours':'Remise à zéro';$('razn').hidden=!l;$('razz').className=l?'sur':''};
 $('setb').onclick=()=>{$('smsg').textContent=derniere?'Incident d\'affichage rattrapé ('+derniere+')':'';$('set').hidden=false};$('setok').onclick=()=>$('set').hidden=true;
-const VERSION=58,VDATE='2 janvier 2027';let vNeuve=0;
+const VERSION=59,VDATE='2 janvier 2027';let vNeuve=0;
 $('razn').onclick=()=>{razPas=0;razVue()};$('aprb').onclick=async()=>{razPas=0;razVue();$('aprv').textContent='Version '+VERSION;$('aprd').textContent='Publiée le '+VDATE;$('aprmaj').hidden=true;$('aprm').textContent='Vérification…';$('apropos').hidden=false;
  try{if(!/^http/.test(location.protocol))throw 0;const q=await fetch('version.json?t='+Date.now(),{cache:'no-store'}),j=await q.json(),n=+j.version;if(!Number.isInteger(n))throw 0;vNeuve=n;const vieux=n>VERSION;$('aprm').textContent=vieux?'La version '+n+' est disponible.':'Tu as bien la dernière version.';$('aprmaj').hidden=!vieux}catch(e){$('aprm').textContent='Impossible de vérifier : pas de connexion à Internet.'}};
 $('aprok').onclick=()=>$('apropos').hidden=true;$('aprmaj').onclick=()=>{save();location.replace(location.pathname+'?v='+vNeuve)};
@@ -2676,11 +2676,13 @@ function paysage(t,dt,hx,fy,hh){const D=decorHD(hx,fy,hh);if(!D)return false;con
  if(DAP<1){X.globalAlpha=1-DAP;X.fillStyle='#04050d';X.fillRect(0,0,W,H);X.globalAlpha=1}return true}
 /* vrai dès que les images du décor sont là ; faux quand elles manquent (jeu ouvert sans ses dossiers) : l'ancien décor prend le relais */
 const decorPerdu=()=>DBASE.some(k=>DIM[k]&&DIM[k].ok<0),DT0=performance.now();
+/* place de l'esprit : au-dessus de l'épaule droite de l'image, en unités du héros depuis ses pieds */
+const EPAULE={sacha:[17.5,58],noah:[19,71],tous:[18.5,68]};
 function scene(dt){if(W<40||H<40)return;const HQ=FAUTE[S.me]>0?null:S.me=='sacha'?HD3:S.me=='noah'?NH3:null;if(HQ)HQ.init();const hd=!!HQ&&HQ.state>0||S.me=='sacha'&&!(FAUTE.sacha>1)&&(v=>!!sachaIm(v.skin,v.lv,SPIN.y-.18))(look('sacha'));LT+=dt;hop=Math.max(0,hop-dt*2.2);const t=calm?1:LT,r=$('stage').getBoundingClientRect(),hx=r.left+r.width/2,fy=r.bottom-10,top=Math.min(r.top+$('plate').offsetHeight+6,fy-40),s=Math.max(.2,Math.min(r.width/76,(fy-top)/78)),key=[W,H,DPR,hx|0,fy|0].join();
  X.setTransform(DPR,0,0,DPR,0,0);if(!paysage(t,dt,hx,fy,Math.min((r.width+40)/74,(fy-top)/86)*80)){if(!decorPerdu()&&performance.now()-DT0<6000){X.fillStyle='#04050d';X.fillRect(0,0,W,H)}else{if(!BG||BG.key!==key){BG=decor(hx,fy);BG.key=key}X.setTransform(1,0,0,1,0,0);X.drawImage(BG,0,0);X.setTransform(DPR,0,0,DPR,0,0);manoir(t,hx,fy,s)}}
  soft(X,hx+s*2,fy-s*2,s*30,s*8,'#000000',.8);X.save();X.translate(hx,fy-s*27-Math.sin(hop*Math.PI)*30);X.scale(s,s*(1+Math.sin(t*2.4)*.012));
  const a=touch?{x:.75,y:.3}:(()=>{const dx=mouse.x-hx,dy=mouse.y-(fy-s*24),d=Math.max(60,hyp(dx,dy));return{x:dx/d,y:dy/d}})();let hu=0;turn3(dt);if(!hd&&heroHD(S.me))hu=herosHD(S.me,t,dt,hx,fy,top,r);if(!SPIN.used&&!hd&&!hu){X.save();X.setTransform(DPR,0,0,DPR,0,0);X.globalAlpha=.55+.35*Math.sin(t*3);text('↔ Fais-moi tourner',hx,fy+2,13,'#fff');X.restore()}if(hd)hu=(S.me=='noah'?noahHD:sachaHD)(t,hx,fy,top,r);else if(!hu)(FAUTE[S.me]>1?(c,...q)=>secHeros(c,S.me,...q):ART[S.me])(X,t,a,0,Math.sin(clamp(hop,0,1)*Math.PI)*.8,look(S.me),{yaw:SPIN.y,pitch:SPIN.p,ph:0,turn:0,persp:.0042,big:1});X.restore();
- if(petOf(S.me)){X.save();if(hu){X.translate(hx+hu*(r.width<330?16.5:24),fy-hu*(r.width<330?11:14)+Math.sin(t*2.2)*hu*1.5);const z=S.pet=='etoile'?.5:.42;X.scale(hu*z,hu*z)}else{X.translate(hx+s*35,fy-s*44+Math.sin(t*2.2)*s*2.5);X.scale(s*.7,s*.7)};petArt(X,S.pet,t,{x:-.6,y:.3});X.restore()}}
+ if(petOf(S.me)){X.save();if(hu){const z=S.pet=='etoile'?.62:.58,e=EPAULE[S.me]||EPAULE.tous,x=Math.min(hx+hu*e[0],r.right-hu*z*12);X.translate(x+Math.sin(t*1.1)*hu*.9,fy-hu*e[1]+Math.sin(t*2.2)*hu*1.5);X.scale(hu*z,hu*z)}else{X.translate(hx+s*35,fy-s*44+Math.sin(t*2.2)*s*2.5);X.scale(s*.7,s*.7)};petArt(X,S.pet,t,{x:-.6,y:.3});X.restore()}}
 addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY});
 
 let last=0;
