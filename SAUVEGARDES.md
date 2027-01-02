@@ -4,6 +4,7 @@ Chaque évolution du jeu est gardée ici. Pour revenir en arrière, il suffit de
 
 | Sauvegarde | Contenu |
 |---|---|
+| [69](https://github.com/jbmaheo-cyber/mega-fight/tree/2b049720b4f2f5d2a51e24c2bda22c4bc005fa4f) | Les ombres envoyées par Sacha empoisonnent : l'ennemi vire au vert et perd peu à peu sa vie, sans en mourir |
 | [68](https://github.com/jbmaheo-cyber/mega-fight/tree/59ff0958641e9a66670aba2a5641327b99cdee1f) | Sacha flotte au-dessus de l'eau et sa faucille brise d'un coup l'élément de décor le plus proche |
 | [67](https://github.com/jbmaheo-cyber/mega-fight/tree/87221d0cbb0deea9714b2187dc138b5a5c648299) | Preuve de paiement du pass royal : date, heure, montant et référence Stripe avec le code de secours et dans l'e-mail préparé |
 | [66](https://github.com/jbmaheo-cyber/mega-fight/tree/a238da020e39c30ccfda460e7373ba0619e395d8) | Pluie et orages pendant les parties ; recharge bien plus rapide au corps à corps et héros rééquilibrés ; message clair quand un ancien achat du pass est retrouvé |
