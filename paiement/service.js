@@ -28,6 +28,9 @@ async function stripe(env, chemin) {
 const paye = s => s && s.status === 'complete' && (s.payment_status === 'paid' || s.payment_status === 'no_payment_required')
   && s.amount_subtotal === PRIX && s.currency === MONNAIE && JOUEUR.test(s.client_reference_id || '');
 
+// preuve pour l'acheteur : heure de la commande, somme payée, référence retrouvable dans Stripe. Ni nom, ni e-mail, ni carte
+const preuve = s => ({ le: s.created || 0, total: s.amount_total ?? null, ref: typeof s.payment_intent === 'string' ? s.payment_intent : s.id });
+
 async function repondre(u, env) {
   if (!env.CLE_STRIPE || !env.PHRASE || env.PHRASE.length < 20) return [500, { etat: 'reglage' }];
   const q = n => u.searchParams.get(n) || '';
@@ -37,7 +40,7 @@ async function repondre(u, env) {
     const s = await stripe(env, '/' + q('session'));
     if (!s) return [404, { etat: 'inconnu' }];
     if (!paye(s)) return [200, { etat: s.status === 'complete' && s.payment_status === 'unpaid' ? 'attente' : 'refus' }];
-    return [200, { etat: 'paye', joueur: s.client_reference_id, code: await code(env, s.client_reference_id) }];
+    return [200, { etat: 'paye', joueur: s.client_reference_id, code: await code(env, s.client_reference_id), preuve: preuve(s) }];
   }
   const joueur = q('joueur');
   if (!JOUEUR.test(joueur)) return [400, { etat: 'inconnu' }];
@@ -46,7 +49,8 @@ async function repondre(u, env) {
     let apres = '';
     for (let i = 0; i < 3; i++) {
       const l = await stripe(env, '?limit=100&status=complete' + apres);
-      if (l.data.some(s => s.client_reference_id === joueur && paye(s))) return [200, { etat: 'paye', joueur, code: await code(env, joueur) }];
+      const s = l.data.find(s => s.client_reference_id === joueur && paye(s));
+      if (s) return [200, { etat: 'paye', joueur, code: await code(env, joueur), preuve: preuve(s) }];
       if (!l.has_more || !l.data.length) break;
       apres = '&starting_after=' + l.data[l.data.length - 1].id;
     }

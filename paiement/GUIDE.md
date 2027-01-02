@@ -19,6 +19,10 @@ Les noms des menus peuvent varier un peu selon la version de Stripe ou de Cloudf
 2. Donnez seulement le droit **Lecture** à **Checkout Sessions**. Laissez tout le reste sur « Aucun ».
 3. Copiez la clé (`rk_test_...`). Elle ne sert qu'à l'étape 3.
 
+## 2 bis. Stripe : le reçu par e-mail
+Dans **Paramètres**, **E-mails aux clients** (« Customer emails »), activez **Paiements réussis** (et **Remboursements**).
+Stripe envoie alors un reçu à l'acheteur après chaque paiement réel. Aucun reçu ne part en mode test.
+
 ## 3. Cloudflare : le service
 1. Créez un compte gratuit sur https://dash.cloudflare.com.
 2. Ouvrez **Workers & Pages**, puis **Create application**, puis créez un Worker simple (« Hello World »). Nom conseillé : `mega-fight-pass`. Déployez.
