@@ -4,6 +4,7 @@ Chaque évolution du jeu est gardée ici. Pour revenir en arrière, il suffit de
 
 | Sauvegarde | Contenu |
 |---|---|
+| [63](https://github.com/jbmaheo-cyber/mega-fight/tree/352879a06d97848bb337df93e59511f082be3265) | Maléfices rares : un ou deux par partie, charge selon leur puissance, sceaux plus longs |
 | [62](https://github.com/jbmaheo-cyber/mega-fight/tree/88edb5e9e46502235a7a08645f9e02bac48c38fe) | Maléfices : le sceau suit le héros, durée et dégâts équilibrés, conditions d'utilisation et de vente |
 | [61](https://github.com/jbmaheo-cyber/mega-fight/tree/e62dbcd2553c76bc6b29d4b5655fa8d29f83a1a1) | Attaques signature des 12 héros, zone de dégâts du super visible par tous, bruitages refaits |
 | [60](https://github.com/jbmaheo-cyber/mega-fight/tree/27c4d5aadf81166b717713c36e67b2fb27b64332) | Mode gore jamais actif par défaut : l'administrateur l'active pour une seule partie |
