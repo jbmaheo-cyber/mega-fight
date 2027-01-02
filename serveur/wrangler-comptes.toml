@@ -1,0 +1,29 @@
+# Hébergement du jeu chez Cloudflare : les fichiers de ce dossier, plus le programme des comptes (serveur/comptes.js). Aucun secret ici.
+name = "mega-fight"
+main = "serveur/comptes.js"
+compatibility_date = "2026-06-01"
+workers_dev = true
+# garde les réglages créés dans le tableau de bord
+keep_vars = true
+
+[assets]
+directory = "."
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[durable_objects.bindings]]
+name = "COMPTES"
+class_name = "Comptes"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Comptes"]
+
+# service de paiement du pass royal, pour confirmer un achat
+[[services]]
+binding = "PASSE"
+service = "mega-fight-pass"
+
+# ménage une fois par jour
+[triggers]
+crons = ["17 3 * * *"]
