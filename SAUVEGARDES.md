@@ -4,6 +4,7 @@ Chaque évolution du jeu est gardée ici. Pour revenir en arrière, il suffit de
 
 | Sauvegarde | Contenu |
 |---|---|
+| [57](https://github.com/jbmaheo-cyber/mega-fight/tree/bea02ce27b93a417ed72b6c5aa0761e113ab56c5) | Remise à zéro en petit dans À propos, deux confirmations, clause ajoutée aux conditions de vente |
 | [56](https://github.com/jbmaheo-cyber/mega-fight/tree/591c42235e87fd8081bbc13b0ccbce8f183a5124) | Accueil en haute définition : dix héros sculptés, château et cimetière, qualité réglée sur l'appareil |
 | [55](https://github.com/jbmaheo-cyber/mega-fight/tree/d63c970ad8593c5c23a023904599ad309b40b68b) | Gifle de zombie : mort sur le coup pour ceux qui sont sous la main ; effets figés en fin de partie corrigés |
 | [54](https://github.com/jbmaheo-cyber/mega-fight/tree/811303bbc1252cd0beb61437494bfd74448145af) | Gifle de zombie : main géante qui tombe du ciel et fait trembler le sol, recharge 15 s ; Noah devient Néfaël |
