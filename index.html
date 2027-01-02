@@ -1446,7 +1446,9 @@ function gadget(b,n,ax,ay,dist){const g=GAD[n];if(!g||!canG(b,n)||b.dead||b.out|
  return true}
 function pan(b,a){const q=GAD[3].rg*T,fis=[];for(let i=0;i<11;i++){const w=i*TAU/11+rnd(-.2,.2),L=[],n=6,R=q*rnd(.55,.95);let c=w;for(let k=0;k<=n;k++){c+=rnd(-.28,.28);L.push([Math.cos(c)*R*(.25+.75*k/n),Math.sin(c)*R*(.25+.75*k/n)*.8])}fis.push(L)}G.fx.push({x:b.x+Math.cos(a)*q*.56,y:b.y+Math.sin(a)*q*.56,slash:a,pan:1,h:q*1.48,fis,t:0,T:2.1})}
 /* le coup part quand la main touche le sol */
-function gifleTick(dt){for(let i=(G.gif||[]).length;i--;){const s=G.gif[i];if((s.t+=dt)<CHUTE)continue;G.gif.splice(i,1);const{b,x,y,ax,ay,d}=s,a=Math.atan2(ay,ax);play(BOOM,'g3',{x:x+ax*40,y:y+ay*40},b.me);for(const e of G.T)if(foe(e,b)&&!e.dead&&!e.out){const dx=e.x-x,dy=e.y-y,q=hyp(dx,dy);if(q<GAD[3].rg*T+e.r&&Math.cos(Math.atan2(dy,dx)-a)>.45&&los(x,y,e.x,e.y))hurt(e,d,b,ax*900,ay*900);if(G.over)break}if(G.over)return}}
+function gifleTick(dt){for(let i=(G.gif||[]).length;i--;){const s=G.gif[i];if((s.t+=dt)<CHUTE)continue;G.gif.splice(i,1);const{b,x,y,ax,ay,d}=s,a=Math.atan2(ay,ax);play(BOOM,'g3',{x:x+ax*40,y:y+ay*40},b.me);for(const e of G.T)if(foe(e,b)&&!e.dead&&!e.out){const dx=e.x-x,dy=e.y-y,q=hyp(dx,dy);if(!los(x,y,e.x,e.y))continue;
+ /* sous la main : mort sur le coup (sauf boss, et Sacha immortel) ; juste à côté : l'onde de choc */
+ const R=GAD[3].rg*T,m=14+(e.r||0),u=dx*Math.cos(a)+dy*Math.sin(a),w=Math.abs(dy*Math.cos(a)-dx*Math.sin(a)),sous=u>-m&&u<R*1.22+m&&w<R*.3+m;if(sous&&!e.boss)hurt(e,1e12,b,ax*900,ay*900);else if(sous||q<R+e.r&&Math.cos(Math.atan2(dy,dx)-a)>.45)hurt(e,d,b,ax*900,ay*900);if(G.over)break}if(G.over)return}}
 /* l'arme choisie part en premier ; pendant sa recharge, le héros garde son attaque habituelle */
 const useG=()=>ARM&&G&&!G.over&&canG(G.me,ARM)&&gready(G.me,ARM),aimG=b=>useG()?autoAim(b,Math.max(3,GAD[ARM].rg)/b.f.range):autoAim(b);
 function fire(b,x,y,d){if(b.me&&ARM==9&&canG(b,9)&&away(b))return false;return b.me&&useG()?gadget(b,ARM,x,y,d):shoot(b,x,y,d)}
@@ -1824,7 +1826,7 @@ function step(dt){
      if(!s.pierce){gone=true;break}}}
   if(gone){burst(s.x,s.y,s.col,4,90);G.shots.splice(G.shots.indexOf(s),1);if(s.gn)gboom(s.gn,s.x,s.y,s.o,s.dmg)}}
  for(let i=G.lobs.length;i--;){const l=G.lobs[i];l.t+=dt;if(l.t>=l.T&&l.gn){G.lobs.splice(i,1);gboom(l.gn,l.x1,l.y1,l.o,l.dmg,l.sv)}else if(l.t>=l.T){G.lobs.splice(i,1);area(l.x1,l.y1,l.rad,l.dmg,l.o,l.big?320:110);if(l.big)smash(l.x1,l.y1,l.rad);ring(l.x1,l.y1,l.rad,'#fff');burst(l.x1,l.y1,'#ff6a2b',l.big?26:12,l.big?340:200);burst(l.x1,l.y1,'#ffe25c',8,150);shake(l.big?9:3,l.x1,l.y1);play(BOOM,l.big?'banquet':arm(l.o),{x:l.x1,y:l.y1},l.o.me)}}
- gifleTick(dt);if(G.over)return;effects(dt)}
+ gifleTick(dt);effects(dt)}
 /* ---------- Mode gore : on compare la vie d'une image à l'autre, donc rien à envoyer en ligne et aucun effet sur le jeu ---------- */
 const goreOn=()=>!!(S.admin&&S.gore),ROUGE=['#7d0410','#a50a18','#c8152a','#5e020b'],HUILE=['#0c0b10','#1c1a22','#2c2833','#100d08'];
 const sangOf=e=>e.k=='robur'||e.k=='golem'?HUILE:ROUGE;
@@ -2124,7 +2126,7 @@ $('pok').onclick=()=>$('pass').hidden=true;
 /* ---------- Réglages et code de sauvegarde ---------- */
 let sureRaz=false;const razVue=()=>{$('raz').textContent=sureRaz?'Touche encore pour tout effacer':'Remise à zéro'};
 $('setb').onclick=()=>{sureRaz=false;razVue();$('smsg').textContent=derniere?'Incident d\'affichage rattrapé ('+derniere+')':'';$('set').hidden=false};$('setok').onclick=()=>$('set').hidden=true;
-const VERSION=54,VDATE='2 janvier 2027';let vNeuve=0;
+const VERSION=55,VDATE='2 janvier 2027';let vNeuve=0;
 $('aprb').onclick=async()=>{$('aprv').textContent='Version '+VERSION;$('aprd').textContent='Publiée le '+VDATE;$('aprmaj').hidden=true;$('aprm').textContent='Vérification…';$('apropos').hidden=false;
  try{if(!/^http/.test(location.protocol))throw 0;const q=await fetch('version.json?t='+Date.now(),{cache:'no-store'}),j=await q.json(),n=+j.version;if(!Number.isInteger(n))throw 0;vNeuve=n;const vieux=n>VERSION;$('aprm').textContent=vieux?'La version '+n+' est disponible.':'Tu as bien la dernière version.';$('aprmaj').hidden=!vieux}catch(e){$('aprm').textContent='Impossible de vérifier : pas de connexion à Internet.'}};
 $('aprok').onclick=()=>$('apropos').hidden=true;$('aprmaj').onclick=()=>{save();location.replace(location.pathname+'?v='+vNeuve)};
