@@ -1881,9 +1881,11 @@ function control(b){let x=0,y=0;
  return[x,y]}
 
 /* ---------- Render ---------- */
-function resize(){DPR=Math.min(QL[LV][2],devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;const c=getComputedStyle($('safe'));SA.t=parseFloat(c.paddingTop)||0;SA.r=parseFloat(c.paddingRight)||0;SA.b=parseFloat(c.paddingBottom)||0;SA.l=parseFloat(c.paddingLeft)||0}
+function resize(){DPR=Math.min(QL[LV][2],devicePixelRatio||1);W=cv.clientWidth||innerWidth;H=cv.clientHeight||innerHeight;cv.width=W*DPR;cv.height=H*DPR;const c=getComputedStyle($('safe'));SA.t=parseFloat(c.paddingTop)||0;SA.r=parseFloat(c.paddingRight)||0;SA.b=parseFloat(c.paddingBottom)||0;SA.l=parseFloat(c.paddingLeft)||0}
 addEventListener('orientationchange',()=>{setTimeout(resize,120);setTimeout(resize,500)});
 addEventListener('resize',resize);resize();
+/* l'iPhone annonce parfois une mauvaise hauteur au lancement, sans prévenir ensuite : on compare à chaque image avec ce qui est vraiment affiché */
+function tailleOk(){const w=cv.clientWidth,h=cv.clientHeight;if(w&&h&&(w!==W||h!==H)){resize();BG=null}}
 function text(s,x,y,size,col,al='center'){X.font=size+'px "Titan One","Arial Black",sans-serif';X.textAlign=al;X.textBaseline='middle';X.lineJoin='round';X.lineWidth=size*.28;X.strokeStyle=INK;X.strokeText(s,x,y);X.fillStyle=col;X.fillText(s,x,y)}
 function draw(dt){
  const me=G.me;G.z=clamp(Math.sqrt(W*H/(20*13*T*T)),.6,1.7);
@@ -2127,7 +2129,7 @@ $('pok').onclick=()=>$('pass').hidden=true;
 /* ---------- Réglages et code de sauvegarde ---------- */
 let razPas=0;const razVue=()=>{const d='Les pièces, les gemmes, les points et les armes liés aux achats (pass royal) seront perdus aussi, sans remboursement.',l=razPas;$('razt').textContent=l==1?`Confirmation 1 sur 2. Tu vas perdre ${S.coins} pièces, ${S.gems} gemmes, tes niveaux et tous tes objets. `+d:l==2?'Confirmation 2 sur 2, dernière chance. Toute la partie sera effacée pour toujours. '+d:'Seulement en cas de blocage du jeu : toute la partie sera perdue.';$('raz').textContent=l==1?'Continuer':l==2?'Oui, tout effacer pour toujours':'Remise à zéro';$('razn').hidden=!l;$('razz').className=l?'sur':''};
 $('setb').onclick=()=>{$('smsg').textContent=derniere?'Incident d\'affichage rattrapé ('+derniere+')':'';$('set').hidden=false};$('setok').onclick=()=>$('set').hidden=true;
-const VERSION=57,VDATE='2 janvier 2027';let vNeuve=0;
+const VERSION=58,VDATE='2 janvier 2027';let vNeuve=0;
 $('razn').onclick=()=>{razPas=0;razVue()};$('aprb').onclick=async()=>{razPas=0;razVue();$('aprv').textContent='Version '+VERSION;$('aprd').textContent='Publiée le '+VDATE;$('aprmaj').hidden=true;$('aprm').textContent='Vérification…';$('apropos').hidden=false;
  try{if(!/^http/.test(location.protocol))throw 0;const q=await fetch('version.json?t='+Date.now(),{cache:'no-store'}),j=await q.json(),n=+j.version;if(!Number.isInteger(n))throw 0;vNeuve=n;const vieux=n>VERSION;$('aprm').textContent=vieux?'La version '+n+' est disponible.':'Tu as bien la dernière version.';$('aprmaj').hidden=!vieux}catch(e){$('aprm').textContent='Impossible de vérifier : pas de connexion à Internet.'}};
 $('aprok').onclick=()=>$('apropos').hidden=true;$('aprmaj').onclick=()=>{save();location.replace(location.pathname+'?v='+vNeuve)};
@@ -2693,12 +2695,12 @@ function tune(d,n){if(d>=200)return;slow+=(d-slow)*.08;const ac=view=='lobby'&&h
 let vu0='lobby';const QV={};
 const FAUTE={};let tour=0,ratees=0,derniere='';
 function rate(e,ou){derniere=ou+' '+S.me+' : '+(e&&e.message||e);console.warn('image ratée',derniere);for(let i=0;i<30;i++)X.restore();X.globalAlpha=1;X.globalCompositeOperation='source-over';X.filter='none';BG=null;if(ou=='accueil'&&++ratees%4==0)FAUTE[S.me]=Math.min(2,(FAUTE[S.me]||0)+1)}
-function frame(n,id=tour){if(id!==tour)return;requestAnimationFrame(m=>frame(m,id));if(view!==vu0){QV[vu0]=LV;vu0=view;level(QV[view]||0)}if(!paused&&!document.hidden)tune(n-last,n);const dt=Math.min(.033,Math.max(.001,(n-last)/1000));last=n;vif=performance.now();
+function frame(n,id=tour){if(id!==tour)return;requestAnimationFrame(m=>frame(m,id));tailleOk();if(view!==vu0){QV[vu0]=LV;vu0=view;level(QV[view]||0)}if(!paused&&!document.hidden)tune(n-last,n);const dt=Math.min(.033,Math.max(.001,(n-last)/1000));last=n;vif=performance.now();
  const go=(f,ou)=>{try{f();return true}catch(e){rate(e,ou)}};go(netTick,'réseau');
  if(view=='lobby'){if(go(()=>scene(dt),'accueil'))ratees=0}else{if(!paused||isGuest())go(()=>step(dt),'partie');go(()=>draw(dt),'dessin');go(hud,'compteurs')}}
 /* veilleur : si le navigateur a cessé d'appeler la boucle (retour dans l'app, écran verrouillé), on la relance */
 let vif=performance.now();const reveil=()=>{if(document.hidden)return;resize();BG=null;tour++;last=vif=performance.now();const id=tour;requestAnimationFrame(m=>frame(m,id))};
-setInterval(()=>{if(!document.hidden&&performance.now()-vif>1500){if(W!==innerWidth||H!==innerHeight)resize();tour++;last=vif=performance.now();const id=tour;requestAnimationFrame(m=>frame(m,id))}},500);
+setInterval(()=>{if(!document.hidden&&performance.now()-vif>1500){tailleOk();tour++;last=vif=performance.now();const id=tour;requestAnimationFrame(m=>frame(m,id))}},500);
 document.addEventListener('visibilitychange',reveil);addEventListener('pageshow',e=>{if(e.persisted)reveil()});
 /* ---------- Jeu en ligne, 2 à 5 joueurs : l'hôte calcule la partie, les invités envoient leurs commandes et affichent ce qu'ils reçoivent ---------- */
 const NET={room:null,role:'',host:'',guests:[],A:null,Z:null,rm:'',gid:0,done:0,vs:false,msg:'',acts:[],aid:0,sent:0,seen:0,lost:0,evid:0,tries:0,busy:'',code:''};
