@@ -4,6 +4,7 @@ Chaque évolution du jeu est gardée ici. Pour revenir en arrière, il suffit de
 
 | Sauvegarde | Contenu |
 |---|---|
+| [71](https://github.com/jbmaheo-cyber/mega-fight/tree/bbebc22961f21db22449c905d6f8c84f31676465) | Armes de la boutique refaites : plus effrayantes, plus fortes que les armes spéciales, animées |
 | [70](https://github.com/jbmaheo-cyber/mega-fight/tree/7dc3c24e3c00b694a068b968ee09c028fc502489) | Inviter un ami : un lien ouvre directement la partie, par message ou par e-mail |
 | [69](https://github.com/jbmaheo-cyber/mega-fight/tree/2b049720b4f2f5d2a51e24c2bda22c4bc005fa4f) | Les ombres envoyées par Sacha empoisonnent : l'ennemi vire au vert et perd peu à peu sa vie, sans en mourir |
 | [68](https://github.com/jbmaheo-cyber/mega-fight/tree/59ff0958641e9a66670aba2a5641327b99cdee1f) | Sacha flotte au-dessus de l'eau et sa faucille brise d'un coup l'élément de décor le plus proche |
