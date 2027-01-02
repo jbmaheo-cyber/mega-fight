@@ -4,6 +4,7 @@ Chaque évolution du jeu est gardée ici. Pour revenir en arrière, il suffit de
 
 | Sauvegarde | Contenu |
 |---|---|
+| [66](https://github.com/jbmaheo-cyber/mega-fight/tree/a238da020e39c30ccfda460e7373ba0619e395d8) | Pluie et orages pendant les parties ; recharge bien plus rapide au corps à corps et héros rééquilibrés ; message clair quand un ancien achat du pass est retrouvé |
 | [65](https://github.com/jbmaheo-cyber/mega-fight/tree/53cf28e276a16067616d3d6cfb023771af34f052) | Sacha : faucille d'ombre refaite, ombres envoyées dans la direction choisie, maléfice deux fois plus court ; héros équilibrés ; sceaux visibles dans l'herbe ; étoile rouge plus douce ; bouton d'arme masqué après élimination |
 | [64](https://github.com/jbmaheo-cyber/mega-fight/tree/11b8f11246846b9ee01701f75fe0953c6487692a) | Ultra de Sacha : saut géant qui brise toute la carte ; améliorations plus chères ; attaques principales plus petites ; crâne couronné ; remise à zéro du pass ; portraits haute définition |
 | [63](https://github.com/jbmaheo-cyber/mega-fight/tree/352879a06d97848bb337df93e59511f082be3265) | Maléfices rares : un ou deux par partie, charge selon leur puissance, sceaux plus longs |
