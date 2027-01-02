@@ -4,6 +4,7 @@ Chaque évolution du jeu est gardée ici. Pour revenir en arrière, il suffit de
 
 | Sauvegarde | Contenu |
 |---|---|
+| [59](https://github.com/jbmaheo-cyber/mega-fight/tree/32c306b10ffb69d612f0acdc1db470d2926fddb2) | Accueil : l'esprit vole au-dessus de l'épaule du héros, plus grand |
 | [58](https://github.com/jbmaheo-cyber/mega-fight/tree/1dcb21f2b8fb0acbe02a72c91b427281f05d8a2d) | Accueil iPhone : image étirée au lancement corrigée, le héros n'est plus caché par les boutons |
 | [57](https://github.com/jbmaheo-cyber/mega-fight/tree/bea02ce27b93a417ed72b6c5aa0761e113ab56c5) | Remise à zéro en petit dans À propos, deux confirmations, clause ajoutée aux conditions de vente |
 | [56](https://github.com/jbmaheo-cyber/mega-fight/tree/591c42235e87fd8081bbc13b0ccbce8f183a5124) | Accueil en haute définition : dix héros sculptés, château et cimetière, qualité réglée sur l'appareil |
