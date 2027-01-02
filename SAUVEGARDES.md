@@ -4,6 +4,7 @@ Chaque évolution du jeu est gardée ici. Pour revenir en arrière, il suffit de
 
 | Sauvegarde | Contenu |
 |---|---|
+| [55](https://github.com/jbmaheo-cyber/mega-fight/tree/d63c970ad8593c5c23a023904599ad309b40b68b) | Gifle de zombie : mort sur le coup pour ceux qui sont sous la main ; effets figés en fin de partie corrigés |
 | [54](https://github.com/jbmaheo-cyber/mega-fight/tree/811303bbc1252cd0beb61437494bfd74448145af) | Gifle de zombie : main géante qui tombe du ciel et fait trembler le sol, recharge 15 s ; Noah devient Néfaël |
 | [53](https://github.com/jbmaheo-cyber/mega-fight/tree/51e91268dbcaef8daeda7bc646de483df65a1854) | Mode gore dans le panneau admin ; gifle de zombie quatre fois plus forte que le héros |
 | [52](https://github.com/jbmaheo-cyber/mega-fight/tree/beeec33d4c4505ee8ef1ced720c43238d29653ae) | Gifle de zombie en vrai bras 3D ; conditions de vente actives |
