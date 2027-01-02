@@ -4,6 +4,7 @@ Chaque évolution du jeu est gardée ici. Pour revenir en arrière, il suffit de
 
 | Sauvegarde | Contenu |
 |---|---|
+| [64](https://github.com/jbmaheo-cyber/mega-fight/tree/11b8f11246846b9ee01701f75fe0953c6487692a) | Ultra de Sacha : saut géant qui brise toute la carte ; améliorations plus chères ; attaques principales plus petites ; crâne couronné ; remise à zéro du pass ; portraits haute définition |
 | [63](https://github.com/jbmaheo-cyber/mega-fight/tree/352879a06d97848bb337df93e59511f082be3265) | Maléfices rares : un ou deux par partie, charge selon leur puissance, sceaux plus longs |
 | [62](https://github.com/jbmaheo-cyber/mega-fight/tree/88edb5e9e46502235a7a08645f9e02bac48c38fe) | Maléfices : le sceau suit le héros, durée et dégâts équilibrés, conditions d'utilisation et de vente |
 | [61](https://github.com/jbmaheo-cyber/mega-fight/tree/e62dbcd2553c76bc6b29d4b5655fa8d29f83a1a1) | Attaques signature des 12 héros, zone de dégâts du super visible par tous, bruitages refaits |
