@@ -4,6 +4,7 @@ Chaque évolution du jeu est gardée ici. Pour revenir en arrière, il suffit de
 
 | Sauvegarde | Contenu |
 |---|---|
+| [51](https://github.com/jbmaheo-cyber/mega-fight/tree/baa192d3ce7c0d3b21055e48a82087f3471d49fa) | Conditions de vente dans le jeu (aperçu, à compléter par le vendeur) |
 | [50](https://github.com/jbmaheo-cyber/mega-fight/tree/3f23ed72ba2f9937ace80b301f94e4073ca4b8cd) | Plus court = plus fort, recharge liée aux dégâts, griffes de Lunar |
 | [49](https://github.com/jbmaheo-cyber/mega-fight/tree/a0cb758c056b580db39da2836011fe47d08be800) | Les attaques spéciales frappent toujours plus fort que l'attaque du héros |
 | [48](https://github.com/jbmaheo-cyber/mega-fight/tree/dabe1ecdb13e5193fb61d73e2e18f000f0481af9) | Déplacer ma sauvegarde : le jeu est prêt à changer d'adresse |
