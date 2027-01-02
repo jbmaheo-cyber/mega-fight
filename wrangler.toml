@@ -15,9 +15,17 @@ run_worker_first = ["/api/*"]
 name = "SALLES"
 class_name = "Salle"
 
+[[durable_objects.bindings]]
+name = "CLASSEMENT"
+class_name = "Classement"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Salle"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Classement"]
 
 # freins par appareil : au plus tant de demandes par minute
 [[ratelimits]]

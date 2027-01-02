@@ -1,10 +1,12 @@
 /* Mega Fight : serveur de rencontre des joueurs (Cloudflare Worker + Durable Object).
    Une salle par code de partie. Elle présente les appareils l'un à l'autre, puis ils jouent en direct.
-   Rien n'est enregistré : ni nom, ni adresse IP, ni partie.
+   Rien n'est enregistré ici : ni nom, ni adresse IP, ni partie. Le classement public est à part, dans classement.js.
    Deux secrets facultatifs pour le relais (mega-fight > Settings > Variables and Secrets), jamais ici :
      TURN_KEY_ID          identifiant de la clé TURN
      TURN_KEY_API_TOKEN   secret de la clé TURN */
 import { DurableObject } from 'cloudflare:workers';
+import { Classement, classement } from './classement.js';
+export { Classement };
 
 const ORIGINES = ['https://mega-fight.jb-maheo.workers.dev', 'https://jbmaheo-cyber.github.io'];
 const LET = '[ABCDEFGHJKMNPQRSTUVWXYZ]{5}', CODE = new RegExp('^' + LET + '$'), ID = new RegExp('^mega-fight-jb-(' + LET + ')(-[a-z0-9]{8,24})?$');
@@ -62,7 +64,8 @@ export default {
     if (!u.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     const h = { 'Cache-Control': 'no-store', Vary: 'Origin' }; if (bon && o) h['Access-Control-Allow-Origin'] = o;
     const dire = (j, status = 200) => Response.json(j, { status, headers: h });
-    if (req.method !== 'GET') return dire({ etat: 'inconnu' }, 405);
+    const clas = u.pathname.startsWith('/api/classement/');
+    if (req.method !== 'GET' && !clas) return dire({ etat: 'inconnu' }, 405);
     try {
       const freine = async (b, n) => b && !(await b.limit({ key: n + (req.headers.get('CF-Connecting-IP') || '') })).success;
       const salle = code => env.SALLES.get(env.SALLES.idFromName(code));
@@ -72,6 +75,7 @@ export default {
       }
       // un autre site ne peut pas se servir du relais : le navigateur annonce toujours l'origine, sauf sur la même adresse
       if (o && !bon || !o && req.headers.get('Sec-Fetch-Site') === 'cross-site') return dire({ etat: 'refus' }, 403);
+      if (clas) return await classement(req, env, u.pathname.slice(16), dire, freine);
       if (u.pathname === '/api/reseau/glace') { if (await freine(env.FREIN_RELAIS, 'g')) return dire({ etat: 'trop' }, 429); return dire(await glace(env)); }
       if (u.pathname === '/api/reseau/partie') {
         if (!CODE.test(q('code'))) return dire({ etat: 'inconnu' }, 400);
