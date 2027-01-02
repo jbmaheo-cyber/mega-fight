@@ -4,6 +4,7 @@ Chaque évolution du jeu est gardée ici. Pour revenir en arrière, il suffit de
 
 | Sauvegarde | Contenu |
 |---|---|
+| [87](https://github.com/jbmaheo-cyber/mega-fight/tree/09d7e76efc49f2ec46a12b3f2f2d65dd74dfee14) | Cadenas sur les heros et skins, brouillard mortel, cadre de la mini-carte, mise a jour proposee |
 | [86](https://github.com/jbmaheo-cyber/mega-fight/tree/223006d9ca3a71b7617b913a04cc0ab83614c1ff) | Diamants bleus, et levée des momies pour Cendrak |
 | [85](https://github.com/jbmaheo-cyber/mega-fight/tree/a76cbcb94774d788ad8dbdaa4add8a6241220986) | Cendrak devient une momie ninja |
 | [84](https://github.com/jbmaheo-cyber/mega-fight/tree/867d7e02a3fc0c0b7da9efb012031f97ef7fe497) | Version 84 : Kadavor devient un géant recousu (sculpture, parties, images, tenues), tenue exclusive de la saison 2 prête mais fermée |
