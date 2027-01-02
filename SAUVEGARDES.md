@@ -4,6 +4,7 @@ Chaque évolution du jeu est gardée ici. Pour revenir en arrière, il suffit de
 
 | Sauvegarde | Contenu |
 |---|---|
+| [84](https://github.com/jbmaheo-cyber/mega-fight/tree/867d7e02a3fc0c0b7da9efb012031f97ef7fe497) | Version 84 : Kadavor devient un géant recousu (sculpture, parties, images, tenues), tenue exclusive de la saison 2 prête mais fermée |
 | [83](https://github.com/jbmaheo-cyber/mega-fight/tree/d623159827fc1e4a5fc52806debc6609c2f2de04) | Classement public et pseudos uniques réservés sur le serveur |
 | [82](https://github.com/jbmaheo-cyber/mega-fight/tree/2b9a35af2fd387dd625ebdc41cd6ed44a7e8981f) | Pass royal par saison (un coffre et un skin exclusif par saison) ; registre des achats dans le service de paiement |
 | [81](https://github.com/jbmaheo-cyber/mega-fight/tree/3e88db65f3c83fb7454bee8f1d074af80237a316) | Maléfices moins chargés : quelques panaches, à la couleur du sceau |
