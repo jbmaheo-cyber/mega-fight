@@ -4,6 +4,7 @@ Chaque évolution du jeu est gardée ici. Pour revenir en arrière, il suffit de
 
 | Sauvegarde | Contenu |
 |---|---|
+| [53](https://github.com/jbmaheo-cyber/mega-fight/tree/51e91268dbcaef8daeda7bc646de483df65a1854) | Mode gore dans le panneau admin ; gifle de zombie quatre fois plus forte que le héros |
 | [52](https://github.com/jbmaheo-cyber/mega-fight/tree/beeec33d4c4505ee8ef1ced720c43238d29653ae) | Gifle de zombie en vrai bras 3D ; conditions de vente actives |
 | [51](https://github.com/jbmaheo-cyber/mega-fight/tree/baa192d3ce7c0d3b21055e48a82087f3471d49fa) | Conditions de vente dans le jeu (aperçu, à compléter par le vendeur) |
 | [50](https://github.com/jbmaheo-cyber/mega-fight/tree/3f23ed72ba2f9937ace80b301f94e4073ca4b8cd) | Plus court = plus fort, recharge liée aux dégâts, griffes de Lunar |
