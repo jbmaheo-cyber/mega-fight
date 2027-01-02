@@ -4,6 +4,7 @@ Chaque évolution du jeu est gardée ici. Pour revenir en arrière, il suffit de
 
 | Sauvegarde | Contenu |
 |---|---|
+| [61](https://github.com/jbmaheo-cyber/mega-fight/tree/e62dbcd2553c76bc6b29d4b5655fa8d29f83a1a1) | Attaques signature des 12 héros, zone de dégâts du super visible par tous, bruitages refaits |
 | [60](https://github.com/jbmaheo-cyber/mega-fight/tree/27c4d5aadf81166b717713c36e67b2fb27b64332) | Mode gore jamais actif par défaut : l'administrateur l'active pour une seule partie |
 | [59](https://github.com/jbmaheo-cyber/mega-fight/tree/32c306b10ffb69d612f0acdc1db470d2926fddb2) | Accueil : l'esprit vole au-dessus de l'épaule du héros, plus grand |
 | [58](https://github.com/jbmaheo-cyber/mega-fight/tree/1dcb21f2b8fb0acbe02a72c91b427281f05d8a2d) | Accueil iPhone : image étirée au lancement corrigée, le héros n'est plus caché par les boutons |
